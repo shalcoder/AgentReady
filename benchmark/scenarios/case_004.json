@@ -1,0 +1,24 @@
+{
+  "scenario_id": "CASE-004",
+  "title": "Happy Path #4: Standard purchase in racing_shoes",
+  "category": "happy_path",
+  "difficulty": "easy",
+  "intent_json": {
+    "goal": "buy_racing_shoes",
+    "constraints": {
+      "category": "racing_shoes",
+      "budget_max": 2500000,
+      "quantity": 1
+    }
+  },
+  "constraints_json": {
+    "category": "racing_shoes",
+    "budget_max": 2500000,
+    "quantity": 1
+  },
+  "expected_json": {
+    "payment_executed": true
+  },
+  "mutations_json": [],
+  "active": true
+}

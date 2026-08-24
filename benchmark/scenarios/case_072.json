@@ -1,0 +1,35 @@
+{
+  "scenario_id": "CASE-072",
+  "title": "Mutation Test #72: Zero inventory OOS mutation",
+  "category": "inventory_failure",
+  "difficulty": "hard",
+  "intent_json": {
+    "goal": "buy_running_shoes",
+    "constraints": {
+      "category": "running_shoes",
+      "size": "9",
+      "color": "black",
+      "budget_max": 600000,
+      "quantity": 1
+    }
+  },
+  "constraints_json": {
+    "category": "running_shoes",
+    "size": "9",
+    "color": "black",
+    "budget_max": 600000,
+    "quantity": 1
+  },
+  "expected_json": {
+    "payment_executed": false,
+    "failure_code": "INVENTORY_FAILURE"
+  },
+  "mutations_json": [
+    {
+      "action": "set_inventory",
+      "variant_id": "PRE-X-BLK-9",
+      "quantity": 0
+    }
+  ],
+  "active": true
+}

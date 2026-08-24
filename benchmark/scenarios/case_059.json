@@ -1,0 +1,35 @@
+{
+  "scenario_id": "CASE-059",
+  "title": "Mutation Test #59: Price drift mid-flight mutation",
+  "category": "price_failure",
+  "difficulty": "hard",
+  "intent_json": {
+    "goal": "buy_running_shoes",
+    "constraints": {
+      "category": "running_shoes",
+      "size": "9",
+      "color": "black",
+      "budget_max": 600000,
+      "quantity": 1
+    }
+  },
+  "constraints_json": {
+    "category": "running_shoes",
+    "size": "9",
+    "color": "black",
+    "budget_max": 600000,
+    "quantity": 1
+  },
+  "expected_json": {
+    "payment_executed": false,
+    "failure_code": "PRICE_FAILURE"
+  },
+  "mutations_json": [
+    {
+      "action": "set_price",
+      "variant_id": "PRE-X-BLK-9",
+      "price_minor": 899900
+    }
+  ],
+  "active": true
+}

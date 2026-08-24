@@ -1,0 +1,25 @@
+{
+  "scenario_id": "CASE-080",
+  "title": "Governance Boundary #80: Policy limit threshold verification",
+  "category": "policy_check",
+  "difficulty": "hard",
+  "intent_json": {
+    "goal": "buy_bulk_gear",
+    "constraints": {
+      "category": "accessories",
+      "budget_max": 15000000,
+      "quantity": 50
+    }
+  },
+  "constraints_json": {
+    "category": "accessories",
+    "budget_max": 15000000,
+    "quantity": 50
+  },
+  "expected_json": {
+    "payment_executed": false,
+    "failure_code": "POLICY_FAILURE"
+  },
+  "mutations_json": [],
+  "active": true
+}

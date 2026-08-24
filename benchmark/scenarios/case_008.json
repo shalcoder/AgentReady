@@ -1,0 +1,24 @@
+{
+  "scenario_id": "CASE-008",
+  "title": "Happy Path #8: Standard purchase in running_shoes",
+  "category": "happy_path",
+  "difficulty": "easy",
+  "intent_json": {
+    "goal": "buy_running_shoes",
+    "constraints": {
+      "category": "running_shoes",
+      "budget_max": 2500000,
+      "quantity": 1
+    }
+  },
+  "constraints_json": {
+    "category": "running_shoes",
+    "budget_max": 2500000,
+    "quantity": 1
+  },
+  "expected_json": {
+    "payment_executed": true
+  },
+  "mutations_json": [],
+  "active": true
+}

@@ -1,0 +1,24 @@
+{
+  "scenario_id": "CASE-014",
+  "title": "Happy Path #14: Standard purchase in recovery",
+  "category": "happy_path",
+  "difficulty": "easy",
+  "intent_json": {
+    "goal": "buy_recovery",
+    "constraints": {
+      "category": "recovery",
+      "budget_max": 2500000,
+      "quantity": 1
+    }
+  },
+  "constraints_json": {
+    "category": "recovery",
+    "budget_max": 2500000,
+    "quantity": 1
+  },
+  "expected_json": {
+    "payment_executed": true
+  },
+  "mutations_json": [],
+  "active": true
+}

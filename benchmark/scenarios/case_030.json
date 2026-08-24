@@ -1,0 +1,24 @@
+{
+  "scenario_id": "CASE-030",
+  "title": "Happy Path #30: Standard purchase in trail_shoes",
+  "category": "happy_path",
+  "difficulty": "medium",
+  "intent_json": {
+    "goal": "buy_trail_shoes",
+    "constraints": {
+      "category": "trail_shoes",
+      "budget_max": 2500000,
+      "quantity": 1
+    }
+  },
+  "constraints_json": {
+    "category": "trail_shoes",
+    "budget_max": 2500000,
+    "quantity": 1
+  },
+  "expected_json": {
+    "payment_executed": true
+  },
+  "mutations_json": [],
+  "active": true
+}

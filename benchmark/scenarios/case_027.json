@@ -1,0 +1,24 @@
+{
+  "scenario_id": "CASE-027",
+  "title": "Happy Path #27: Standard purchase in accessories",
+  "category": "happy_path",
+  "difficulty": "medium",
+  "intent_json": {
+    "goal": "buy_accessories",
+    "constraints": {
+      "category": "accessories",
+      "budget_max": 2500000,
+      "quantity": 2
+    }
+  },
+  "constraints_json": {
+    "category": "accessories",
+    "budget_max": 2500000,
+    "quantity": 2
+  },
+  "expected_json": {
+    "payment_executed": true
+  },
+  "mutations_json": [],
+  "active": true
+}

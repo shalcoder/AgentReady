@@ -1,0 +1,28 @@
+{
+  "scenario_id": "CASE-037",
+  "title": "Constraint Suite #37: Multi-attribute filtering (size/color/brand)",
+  "category": "constraint_heavy",
+  "difficulty": "medium",
+  "intent_json": {
+    "goal": "buy_running_shoes",
+    "constraints": {
+      "category": "running_shoes",
+      "size": "8",
+      "color": "white",
+      "brand": "RunFast",
+      "budget_max": 700000,
+      "quantity": 1
+    }
+  },
+  "constraints_json": {
+    "category": "running_shoes",
+    "size": "8",
+    "budget_max": 700000,
+    "quantity": 1
+  },
+  "expected_json": {
+    "payment_executed": true
+  },
+  "mutations_json": [],
+  "active": true
+}
