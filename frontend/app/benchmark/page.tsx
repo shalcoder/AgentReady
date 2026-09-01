@@ -10,6 +10,7 @@ import {
   Sparkles,
   RefreshCw,
   Sliders,
+  ShieldCheck,
 } from 'lucide-react';
 import { StatusBadge } from '@/components/StatusBadge';
 import {
@@ -55,7 +56,7 @@ export default function BenchmarkPage() {
   async function handleRunSuite() {
     setRunning(true);
     try {
-      const res = await runBenchmark({
+      await runBenchmark({
         merchant_id: 'm-test-1',
         label: `Suite Run (${selectedCategory === 'ALL' ? 'Full' : selectedCategory})`,
         category: selectedCategory === 'ALL' ? undefined : selectedCategory,
@@ -78,36 +79,33 @@ export default function BenchmarkPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-            <PlayCircle className="w-7 h-7 text-emerald-400" />
-            AgentCommerceBench
-          </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Standardized 100-scenario evaluation suite with guaranteed state isolation and regression detection.
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">AI Buyer Benchmark</h1>
+          <p className="text-sm text-slate-600 mt-1 max-w-xl">
+            Step 3 · Run the same 100 shopping scenarios every time. Results fill Overview. Default seed 42 so you can reproduce a run.
           </p>
         </div>
 
         <button
           onClick={loadData}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-slate-700 text-sm font-medium text-slate-200 transition-all"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold text-slate-800 transition-all shadow-xs"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          <RefreshCw className={`w-4 h-4 text-emerald-600 ${loading ? 'animate-spin' : ''}`} />
+          Refresh Library
         </button>
       </div>
 
       {/* Benchmark Control Bar */}
-      <div className="p-6 rounded-2xl bg-[#131B2E] border border-[#1E293B] flex flex-wrap items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Category Filter</label>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Category Filter</label>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-1.5 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500"
+              className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white"
             >
               <option value="ALL">All Categories (100 Scenarios)</option>
               <option value="happy_path">Happy Path (30)</option>
@@ -120,11 +118,11 @@ export default function BenchmarkPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Scenario Count</label>
+            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Scenario Count</label>
             <select
               value={maxCases}
               onChange={(e) => setMaxCases(parseInt(e.target.value))}
-              className="px-3 py-1.5 rounded-lg bg-[#0B0F19] border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500"
+              className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white"
             >
               <option value={10}>10 Quick Cases</option>
               <option value={20}>20 Cases (Standard)</option>
@@ -137,98 +135,135 @@ export default function BenchmarkPage() {
         <button
           onClick={handleRunSuite}
           disabled={running}
-          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-emerald-900/20 transition-all disabled:opacity-50"
+          className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-2 shadow-sm hover:shadow-neon-emerald transition-all disabled:opacity-50"
         >
           {running ? (
             <>
               <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-              Running Suite...
+              <span>Executing Isolated Runs...</span>
             </>
           ) : (
             <>
-              <PlayCircle className="w-4 h-4" />
-              Execute Benchmark Suite
+              <PlayCircle className="w-4 h-4 text-neon-emerald" />
+              <span>Execute Benchmark Suite</span>
             </>
           )}
         </button>
       </div>
 
-      {/* Latest Run Results Banner */}
+      {/* Latest Run Results Banner — with run versioning */}
       {selectedRun && (
-        <div className="p-6 rounded-2xl bg-gradient-to-r from-indigo-950/40 via-[#131B2E] to-emerald-950/40 border border-indigo-500/20 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <span className="text-xs text-indigo-400 uppercase font-bold tracking-wider">Latest Benchmark Result</span>
-              <h3 className="text-lg font-bold text-white mt-0.5">{selectedRun.label}</h3>
+              <span className="text-xs text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-200 uppercase font-bold tracking-wider">
+                Latest Benchmark Result
+              </span>
+              <h3 className="text-xl font-black text-slate-900 mt-2">{selectedRun.label}</h3>
             </div>
-            <div className="text-right">
-              <div className="text-2xl font-bold text-emerald-400 font-mono">
+            <div className="text-right flex-shrink-0">
+              <div className="text-3xl font-black text-emerald-700 font-mono">
                 {(selectedRun.conversion_rate * 100).toFixed(1)}%
               </div>
-              <div className="text-xs text-slate-400">Conversion Rate</div>
+              <div className="text-xs text-slate-500 font-medium">Conversion Rate</div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 pt-2 border-t border-slate-800/80 text-xs">
+          {/* Run versioning */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            {[
+              { label: 'Run ID', value: selectedRun.run_id?.slice(0, 20) + '…', mono: true },
+              { label: 'Dataset', value: 'AgentCommerceBench v1.0', mono: false },
+              { label: 'Seed', value: '42 (deterministic)', mono: true },
+              { label: 'Timestamp', value: selectedRun.created_at ? new Date(selectedRun.created_at).toLocaleString() : 'N/A', mono: false },
+            ].map(v => (
+              <div key={v.label} className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">{v.label}</p>
+                <p className={`text-slate-900 font-semibold truncate ${v.mono ? 'font-mono text-[11px]' : 'text-xs'}`}>{v.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 pt-3 border-t border-slate-100 text-xs">
             <div>
-              <span className="text-slate-400">Total Scenarios:</span>
-              <span className="ml-2 font-bold text-white">{selectedRun.total_cases}</span>
+              <span className="text-slate-500 font-medium">Total Scenarios:</span>
+              <span className="ml-2 font-bold text-slate-900">{selectedRun.total_cases}</span>
             </div>
             <div>
-              <span className="text-slate-400">Pass:</span>
-              <span className="ml-2 font-bold text-emerald-400">{selectedRun.successes}</span>
+              <span className="text-slate-500 font-medium">Completed:</span>
+              <span className="ml-2 font-bold text-emerald-700">{selectedRun.successes}</span>
             </div>
             <div>
-              <span className="text-slate-400">Fail / Friction:</span>
-              <span className="ml-2 font-bold text-rose-400">{selectedRun.failures}</span>
+              <span className="text-slate-500 font-medium">Blocked / Failed:</span>
+              <span className="ml-2 font-bold text-rose-700">{selectedRun.failures}</span>
             </div>
           </div>
+
+          {/* Reproduce button */}
+          <button
+            onClick={handleRunSuite}
+            disabled={running}
+            className="flex items-center gap-2 text-xs px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition-all font-semibold disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${running ? 'animate-spin' : ''}`} />
+            Reproduce this run (seed=42, same params)
+          </button>
         </div>
       )}
 
       {/* 100 Scenarios Table */}
-      <div className="p-6 rounded-2xl bg-[#131B2E] border border-[#1E293B] space-y-4">
+      <div className="p-7 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-white">Scenario Library ({filteredCases.length})</h3>
-          <span className="text-xs text-slate-400 font-mono">State Isolation: Active</span>
+          <div>
+            <h3 className="font-bold text-slate-900 text-base">Scenario Library ({filteredCases.length})</h3>
+            <p className="text-xs text-slate-500">Each scenario runs with guaranteed snapshot rollback</p>
+          </div>
+          <span className="text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-semibold flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            State Isolation Active
+          </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="border-b border-[#1E293B] text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+          <table className="w-full text-left text-xs text-slate-800">
+            <thead className="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/50">
               <tr>
                 <th className="py-3 px-3">ID</th>
                 <th className="py-3 px-3">Title</th>
                 <th className="py-3 px-3">Category</th>
                 <th className="py-3 px-3">Difficulty</th>
                 <th className="py-3 px-3">Mutations</th>
-                <th className="py-3 px-3">Expected</th>
+                <th className="py-3 px-3">Expected Outcome</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1E293B]">
+            <tbody className="divide-y divide-slate-100 font-medium">
               {filteredCases.slice(0, maxCases).map((c) => (
-                <tr key={c.id || c.scenario_id} className="hover:bg-[#1E293B]/40 transition-colors">
-                  <td className="py-3 px-3 font-mono text-indigo-300 font-semibold">{c.scenario_id}</td>
-                  <td className="py-3 px-3 font-medium text-slate-200">{c.title}</td>
+                <tr key={c.id || c.scenario_id} className="hover:bg-slate-50 transition-colors">
+                  <td className="py-3 px-3 font-mono text-indigo-700 font-bold">{c.scenario_id}</td>
+                  <td className="py-3 px-3 font-semibold text-slate-900">{c.title}</td>
                   <td className="py-3 px-3">
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-200 font-semibold">
                       {c.category}
                     </span>
                   </td>
                   <td className="py-3 px-3">
-                    <span className={`px-2 py-0.5 rounded font-semibold ${
-                      c.difficulty === 'easy' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/40' :
-                      c.difficulty === 'medium' ? 'bg-amber-950 text-amber-400 border border-amber-800/40' :
-                      'bg-rose-950 text-rose-400 border border-rose-800/40'
+                    <span className={`px-2 py-0.5 rounded-md font-bold ${
+                      c.difficulty === 'easy' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' :
+                      c.difficulty === 'medium' ? 'bg-amber-50 text-amber-800 border border-amber-200' :
+                      'bg-rose-50 text-rose-800 border border-rose-200'
                     }`}>
                       {c.difficulty}
                     </span>
                   </td>
-                  <td className="py-3 px-3 text-slate-400 font-mono text-[11px]">
+                  <td className="py-3 px-3 text-slate-500 font-mono text-[11px]">
                     {c.mutations_json?.length ? `${c.mutations_json.length} mutation(s)` : 'None'}
                   </td>
-                  <td className="py-3 px-3 font-mono text-[11px] text-emerald-400">
-                    {c.expected_json?.payment_executed ? 'PASS (Payment)' : `FAIL (${c.expected_json?.failure_code || 'DENY'})`}
+                  <td className="py-3 px-3 font-mono text-[11px] font-bold text-slate-900">
+                    {c.expected_json?.payment_executed ? (
+                      <span className="text-emerald-700">PASS (Payment)</span>
+                    ) : (
+                      <span className="text-rose-700">FAIL ({c.expected_json?.failure_code || 'DENY'})</span>
+                    )}
                   </td>
                 </tr>
               ))}

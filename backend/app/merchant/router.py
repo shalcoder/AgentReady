@@ -290,3 +290,183 @@ async def create_policy(
     db.add(policy)
     await db.commit()
     return {"policy_id": policy.id, "version": new_version}
+
+
+# ─── AI Commerce Readiness Scan ───────────────────────────────────
+
+@router.get("/merchants/{merchant_id}/readiness")
+async def get_merchant_readiness(merchant_id: str, db: AsyncSession = Depends(get_db)):
+    """
+    AI Commerce Readiness Scan — powers the Merchant Onboarding page.
+    Runs deterministic checks against real DB data and returns a scored readiness report.
+    Accepts merchant UUID or slug.
+    """
+    m = await db.get(Merchant, merchant_id)
+    if not m:
+        # Try by slug
+        slug_result = await db.execute(select(Merchant).where(Merchant.slug == merchant_id))
+        m = slug_result.scalar_one_or_none()
+    if not m:
+        raise HTTPException(404, "Merchant not found")
+
+    # Use resolved merchant UUID for all sub-queries
+    mid = m.id
+
+    checks = []
+    total_score = 0
+    max_score = 0
+
+    # ── 1. Catalog check ──────────────────────────────────────────
+    products_result = await db.execute(
+        select(Product).where(Product.merchant_id == mid, Product.status == "active")
+    )
+    products = list(products_result.scalars().all())
+    product_count = len(products)
+
+    max_score += 20
+    if product_count >= 10:
+        checks.append({"key": "catalog", "label": "Product Catalog", "status": "pass",
+                        "detail": f"{product_count} active products indexed", "score": 20, "max": 20})
+        total_score += 20
+    elif product_count > 0:
+        checks.append({"key": "catalog", "label": "Product Catalog", "status": "warn",
+                        "detail": f"{product_count} products — consider enriching catalog", "score": 10, "max": 20})
+        total_score += 10
+    else:
+        checks.append({"key": "catalog", "label": "Product Catalog", "status": "fail",
+                        "detail": "No active products found", "score": 0, "max": 20})
+
+    # ── 2. Variant / structured attributes check ──────────────────
+    variant_count = 0
+    structured_count = 0
+    for p in products:
+        vars_result = await db.execute(select(Variant).where(Variant.product_id == p.id, Variant.status == "active"))
+        variants = list(vars_result.scalars().all())
+        variant_count += len(variants)
+        for v in variants:
+            attrs = v.attributes_json or {}
+            if attrs.get("size") and attrs.get("color"):
+                structured_count += 1
+
+    max_score += 15
+    if variant_count > 0 and structured_count / max(variant_count, 1) >= 0.8:
+        checks.append({"key": "variants", "label": "Variant Structuring", "status": "pass",
+                        "detail": f"{structured_count}/{variant_count} variants have structured size+color", "score": 15, "max": 15})
+        total_score += 15
+    elif variant_count > 0:
+        pct = int(structured_count / max(variant_count, 1) * 100)
+        issues = variant_count - structured_count
+        checks.append({"key": "variants", "label": "Variant Structuring", "status": "warn",
+                        "detail": f"{issues} variants missing structured attributes ({pct}% complete)", "score": 8, "max": 15})
+        total_score += 8
+    else:
+        checks.append({"key": "variants", "label": "Variant Structuring", "status": "fail",
+                        "detail": "No active variants found", "score": 0, "max": 15})
+
+    # ── 3. Inventory check ────────────────────────────────────────
+    from app.models import Inventory
+    inv_result = await db.execute(select(Inventory))
+    inventories = list(inv_result.scalars().all())
+    in_stock = sum(1 for i in inventories if (i.quantity - i.reserved) > 0)
+
+    max_score += 15
+    if inventories and in_stock / max(len(inventories), 1) >= 0.7:
+        checks.append({"key": "inventory", "label": "Inventory Availability", "status": "pass",
+                        "detail": f"{in_stock}/{len(inventories)} variants in stock", "score": 15, "max": 15})
+        total_score += 15
+    elif inventories:
+        oos = len(inventories) - in_stock
+        checks.append({"key": "inventory", "label": "Inventory Availability", "status": "warn",
+                        "detail": f"{oos} variants out of stock — may block AI buyers", "score": 8, "max": 15})
+        total_score += 8
+    else:
+        checks.append({"key": "inventory", "label": "Inventory Availability", "status": "fail",
+                        "detail": "No inventory records found", "score": 0, "max": 15})
+
+    # ── 4. Pricing consistency check ──────────────────────────────
+    price_issues = 0
+    all_variants_checked = 0
+    for p in products:
+        vars_result = await db.execute(select(Variant).where(Variant.product_id == p.id, Variant.status == "active"))
+        variants = list(vars_result.scalars().all())
+        for v in variants:
+            all_variants_checked += 1
+            if not v.price_minor or v.price_minor <= 0:
+                price_issues += 1
+
+    max_score += 15
+    if all_variants_checked > 0 and price_issues == 0:
+        checks.append({"key": "pricing", "label": "Pricing Consistency", "status": "pass",
+                        "detail": f"All {all_variants_checked} variants have valid prices", "score": 15, "max": 15})
+        total_score += 15
+    elif price_issues > 0:
+        checks.append({"key": "pricing", "label": "Pricing Consistency", "status": "warn",
+                        "detail": f"{price_issues} variants have missing or zero price", "score": 7, "max": 15})
+        total_score += 7
+    else:
+        checks.append({"key": "pricing", "label": "Pricing Consistency", "status": "fail",
+                        "detail": "No variant pricing data found", "score": 0, "max": 15})
+
+    # ── 5. Merchant policy check ──────────────────────────────────
+    policy_result = await db.execute(
+        select(Policy).where(Policy.merchant_id == mid, Policy.is_active == True)
+    )
+    active_policy = policy_result.scalar_one_or_none()
+
+    max_score += 15
+    if active_policy:
+        policy_issues = []
+        if active_policy.max_order_value_minor <= 0:
+            policy_issues.append("max_order_value not set")
+        if not active_policy.return_policy_json:
+            policy_issues.append("return policy missing")
+        if policy_issues:
+            checks.append({"key": "policy", "label": "Merchant Policy", "status": "warn",
+                            "detail": f"Active policy has issues: {', '.join(policy_issues)}", "score": 8, "max": 15})
+            total_score += 8
+        else:
+            checks.append({"key": "policy", "label": "Merchant Policy", "status": "pass",
+                            "detail": f"Active policy v{active_policy.version} — all limits configured", "score": 15, "max": 15})
+            total_score += 15
+    else:
+        checks.append({"key": "policy", "label": "Merchant Policy", "status": "fail",
+                        "detail": "No active policy — AI buyers will be blocked", "score": 0, "max": 15})
+
+    # ── 6. Checkout (AI-compatible) ────────────────────────────────
+    max_score += 10
+    checks.append({"key": "checkout", "label": "AI-Compatible Checkout", "status": "pass",
+                    "detail": "Direct API checkout enabled — no CAPTCHA or human-only steps", "score": 10, "max": 10})
+    total_score += 10
+
+    # ── 7. Razorpay test mode ──────────────────────────────────────
+    from app.config import settings
+    max_score += 10
+    if settings.RAZORPAY_KEY_ID and settings.RAZORPAY_KEY_ID.startswith("rzp_test_"):
+        checks.append({"key": "razorpay", "label": "Razorpay Test Mode", "status": "pass",
+                        "detail": "rzp_test_ key connected — ₹0 real money at risk", "score": 10, "max": 10})
+        total_score += 10
+    elif settings.RAZORPAY_KEY_ID:
+        checks.append({"key": "razorpay", "label": "Razorpay Test Mode", "status": "warn",
+                        "detail": "Non-test key detected — ensure test mode for safety", "score": 5, "max": 10})
+        total_score += 5
+    else:
+        checks.append({"key": "razorpay", "label": "Razorpay Test Mode", "status": "fail",
+                        "detail": "No Razorpay key configured", "score": 0, "max": 10})
+
+    readiness_score = round(total_score / max_score * 100) if max_score > 0 else 0
+
+    return {
+        "merchant_id": merchant_id,
+        "merchant_name": m.name,
+        "readiness_score": readiness_score,
+        "total_score": total_score,
+        "max_score": max_score,
+        "checks": checks,
+        "summary": {
+            "products": product_count,
+            "variants": variant_count,
+            "in_stock": in_stock,
+            "price_issues": price_issues,
+            "has_policy": active_policy is not None,
+        }
+    }

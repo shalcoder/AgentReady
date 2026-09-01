@@ -192,11 +192,13 @@ from app.journey.router import router as journey_router
 from app.checkout.router import router as checkout_router
 from app.benchmark.router import router as benchmark_router
 from app.payment.webhooks import router as webhook_router
+from app.buyer.router import router as buyer_router
 
 app.include_router(merchant_router)
 app.include_router(journey_router)
 app.include_router(checkout_router)
 app.include_router(benchmark_router)
 app.include_router(webhook_router)
+app.include_router(buyer_router)
 
 logger.info("agentready_routes_registered")

@@ -95,8 +95,16 @@ async def run_benchmark(
     if not cases:
         raise HTTPException(404, "No benchmark cases found")
 
+    # Resolve merchant slug to UUID if needed
+    from app.models import Merchant
+    m = await db.get(Merchant, body.merchant_id)
+    if not m:
+        slug_res = await db.execute(select(Merchant).where(Merchant.slug == body.merchant_id))
+        m = slug_res.scalar_one_or_none()
+    merchant_id = m.id if m else body.merchant_id
+
     # Run synchronously for now (async background for large suites)
-    runner = BenchmarkRunner(db, body.merchant_id)
+    runner = BenchmarkRunner(db, merchant_id)
     run = await runner.run(
         cases=cases,
         label=body.label or "Benchmark Run",

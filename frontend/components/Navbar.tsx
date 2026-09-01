@@ -1,28 +1,49 @@
 'use client';
 
-import { Activity, ShieldCheck, Zap } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ShieldCheck, Menu, ArrowRight } from 'lucide-react';
+import { getPageMeta } from '@/lib/nav';
 
-export function Navbar() {
+export function Navbar({ onMenuClick }: { onMenuClick?: () => void }) {
+  const pathname = usePathname();
+  const page = getPageMeta(pathname);
+
   return (
-    <header className="h-16 border-b border-[#1E293B] bg-[#0F172A]/70 backdrop-blur-md px-8 flex items-center justify-between sticky top-0 z-30">
-      <div className="flex items-center gap-3">
-        <span className="text-sm font-medium text-slate-400">Active Merchant:</span>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1E293B] border border-slate-700/50 text-sm text-slate-200">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          RunFast Sports (Demo)
+    <header className="h-16 border-b border-slate-200 bg-white/90 backdrop-blur-md px-4 md:px-8 flex items-center justify-between sticky top-0 z-30 gap-3">
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="lg:hidden p-2 -ml-1 rounded-xl text-slate-700 hover:bg-slate-100"
+          aria-label="Open navigation"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">
+            RunFast Sports
+          </p>
+          <h2 className="text-sm font-bold text-slate-900 truncate">{page.label}</h2>
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2 text-xs text-slate-400 bg-[#1E293B]/60 px-3 py-1.5 rounded-lg border border-slate-800">
-          <Zap className="w-3.5 h-3.5 text-indigo-400" />
-          <span>AI Engine: <strong className="text-slate-200">Ollama / Demo Fallback</strong></span>
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+          <span>12 safety checks on</span>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/40 px-3 py-1.5 rounded-lg border border-emerald-800/40">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Governance: <strong>12 Invariants Active</strong></span>
-        </div>
+        {page.next && (
+          <Link
+            href={page.next.href}
+            className="flex items-center gap-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-3 py-2 rounded-xl transition-colors"
+          >
+            <span className="hidden sm:inline">{page.next.label}</span>
+            <span className="sm:hidden">Next</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        )}
       </div>
     </header>
   );
