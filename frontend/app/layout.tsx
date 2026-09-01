@@ -5,6 +5,14 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'AgentReady — AI-Commerce Reliability, Gateway & Governance Platform',
   description: 'Deterministic commerce gateway, 12-invariant governance, benchmark runner, and conversion optimizer for autonomous AI buyer agents.',
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [
+      { url: '/apple-icon.svg', type: 'image/svg+xml' },
+    ],
+  },
 };
 
 export default function RootLayout({

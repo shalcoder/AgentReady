@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <defs>
+    <linearGradient id="bgGradApple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="flameGradApple" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00FF9D" />
+      <stop offset="50%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <filter id="glowApple" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#00FF9D" flood-opacity="0.7" />
+    </filter>
+  </defs>
+
+  <rect x="6" y="6" width="168" height="168" rx="42" fill="url(#bgGradApple)" stroke="#10B981" stroke-width="6" stroke-opacity="0.85" />
+
+  <path
+    d="M90 32 C90 32 66 62 66 86 C66 104 78 116 90 116 C81 110 78 101 81 92 C87 101 96 104 99 110 C102 101 102 92 99 83 C108 92 114 101 114 113 C114 134 96 152 72 152 C105 152 126 128 126 98 C126 68 90 32 90 32 Z"
+    fill="url(#flameGradApple)"
+    filter="url(#glowApple)"
+  />
+
+  <circle cx="90" cy="122" r="10" fill="#00FF9D" />
+</svg>
