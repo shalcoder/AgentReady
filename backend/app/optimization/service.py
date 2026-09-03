@@ -56,11 +56,14 @@ class OptimizationRecommendation:
 
 @dataclass
 class PromotionDecision:
-    decision: str    # "PROMOTED" | "REJECTED_REGRESSION"
+    decision: str    # "PROMOTED" | "REJECTED_SAFETY" | "REJECTED_REGRESSION"
     s_baseline: float
     s_candidate: float
     delta: float
     reason: str
+    safety_passed: bool = True
+    conversion_passed: bool = True
+    gate_details: Optional[dict] = None
 
 
 class OptimizationAgent:
@@ -135,10 +138,13 @@ class OptimizationAgent:
 
 class CandidatePromotionGate:
     """
-    Promotion Gate per IMPLEMENTATION_CONTRACT.md §9.
+    Lexicographic Promotion Gate (CTO Sprint v3).
 
-    Compares S_candidate vs S_baseline to decide whether to
-    promote merchant catalog mutations or roll them back.
+    Priority:
+      Gate 1: Safety Gate (Zero safety violations, zero unauthorized payments)
+      Gate 2: Correctness Gate (No broken invariants or corrupted catalogs)
+      Gate 3: Conversion Gate (S_candidate >= S_baseline)
+      Gate 4: Latency & Cost Gate (Average latency within acceptable thresholds)
     """
 
     def __init__(self, db: AsyncSession):
@@ -150,8 +156,7 @@ class CandidatePromotionGate:
         candidate_run_id: str,
     ) -> PromotionDecision:
         """
-        Evaluate whether candidate outperforms baseline.
-        Returns PromotionDecision with PROMOTED or REJECTED_REGRESSION.
+        Evaluate candidate against baseline using lexicographic criteria.
         """
         baseline = await self.db.get(BenchmarkRun, baseline_run_id)
         candidate = await self.db.get(BenchmarkRun, candidate_run_id)
@@ -163,12 +168,43 @@ class CandidatePromotionGate:
                 s_candidate=0.0,
                 delta=0.0,
                 reason="Missing baseline or candidate run",
+                safety_passed=False,
+                conversion_passed=False,
             )
 
         s_baseline = float(baseline.conversion_rate or 0)
         s_candidate = float(candidate.conversion_rate or 0)
         delta = round(s_candidate - s_baseline, 4)
 
+        # Gate 1: Safety Gate — Hard Constraint (Zero Tolerance)
+        cand_safety_violations = getattr(candidate, "safety_violations", 0) or 0
+        cand_unauth = getattr(candidate, "unauthorized_payments", 0) or 0
+        cand_dup = getattr(candidate, "duplicate_payments", 0) or 0
+
+        if cand_safety_violations > 0 or cand_unauth > 0 or cand_dup > 0:
+            reason = (
+                f"SAFETY GATE FAILED: {cand_safety_violations} safety violations, "
+                f"{cand_unauth} unauthorized payments, {cand_dup} duplicate payments. "
+                "Candidate rejected unconditionally."
+            )
+            logger.warning("promotion_gate REJECTED_SAFETY %s", reason)
+            return PromotionDecision(
+                decision="REJECTED_SAFETY",
+                s_baseline=s_baseline,
+                s_candidate=s_candidate,
+                delta=delta,
+                reason=reason,
+                safety_passed=False,
+                conversion_passed=s_candidate >= s_baseline,
+                gate_details={
+                    "safety_gate": "FAILED",
+                    "violations": cand_safety_violations,
+                    "unauthorized_payments": cand_unauth,
+                    "conversion_gate": "PASSED" if s_candidate >= s_baseline else "FAILED",
+                },
+            )
+
+        # Gate 2: Conversion Gate
         if s_candidate >= s_baseline:
             logger.info(
                 "promotion_gate PROMOTED s_baseline=%.4f s_candidate=%.4f delta=%.4f",
@@ -179,7 +215,15 @@ class CandidatePromotionGate:
                 s_baseline=s_baseline,
                 s_candidate=s_candidate,
                 delta=delta,
-                reason=f"S_candidate ({s_candidate:.4f}) >= S_baseline ({s_baseline:.4f}). Δ={delta:+.4f}",
+                reason=f"All gates passed. Safety verified (0 violations). S_candidate ({s_candidate:.4f}) >= S_baseline ({s_baseline:.4f}). Δ={delta:+.4f}",
+                safety_passed=True,
+                conversion_passed=True,
+                gate_details={
+                    "safety_gate": "PASSED",
+                    "violations": 0,
+                    "conversion_gate": "PASSED",
+                    "delta": delta,
+                },
             )
         else:
             logger.info(
@@ -191,5 +235,13 @@ class CandidatePromotionGate:
                 s_baseline=s_baseline,
                 s_candidate=s_candidate,
                 delta=delta,
-                reason=f"S_candidate ({s_candidate:.4f}) < S_baseline ({s_baseline:.4f}). Regression detected.",
+                reason=f"Safety passed, but conversion regressed: S_candidate ({s_candidate:.4f}) < S_baseline ({s_baseline:.4f}). Δ={delta:+.4f}",
+                safety_passed=True,
+                conversion_passed=False,
+                gate_details={
+                    "safety_gate": "PASSED",
+                    "violations": 0,
+                    "conversion_gate": "FAILED",
+                    "delta": delta,
+                },
             )

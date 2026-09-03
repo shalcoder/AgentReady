@@ -1,2747 +1,615 @@
 [
   {
-    "scenario_id": "CASE-001",
-    "title": "Happy Path #1: Standard purchase in running_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-001", "title": "Black running shoe size 9 under ₹6000", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-X-BLK-9"], "max_amount_minor": 600000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-002",
-    "title": "Happy Path #2: Standard purchase in trail_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_trail_shoes",
-      "constraints": {
-        "category": "trail_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "trail_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-002", "title": "Women's pink shoe size 7", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "7", "color": "pink", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-XW-PNK-7"], "max_amount_minor": 600000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-003",
-    "title": "Happy Path #3: Standard purchase in training_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_training_shoes",
-      "constraints": {
-        "category": "training_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "training_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-003", "title": "Running watch under ₹30000", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_sports_watch", "constraints": {"category": "accessories", "budget_max": 3000000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["EGW-BLK-STD", "EGW-WHT-STD"], "max_amount_minor": 3000000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-004",
-    "title": "Happy Path #4: Standard purchase in racing_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_racing_shoes",
-      "constraints": {
-        "category": "racing_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "racing_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-004", "title": "Compression socks medium black", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_compression_socks", "constraints": {"size": "M", "color": "black", "budget_max": 100000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["RCS-BLK-M"], "max_amount_minor": 100000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-005",
-    "title": "Happy Path #5: Standard purchase in apparel",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_apparel",
-      "constraints": {
-        "category": "apparel",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "apparel",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-005", "title": "Blue running tee size M", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shirt", "constraints": {"category": "apparel", "size": "M", "color": "blue", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BRT-BLU-M"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-006",
-    "title": "Happy Path #6: Standard purchase in accessories",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_accessories",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-006", "title": "Foam roller standard", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_foam_roller", "constraints": {"category": "recovery", "budget_max": 300000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PFR-STD", "PFR-PRO"], "max_amount_minor": 300000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-007",
-    "title": "Happy Path #7: Standard purchase in recovery",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_recovery",
-      "constraints": {
-        "category": "recovery",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "recovery",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-007", "title": "Hydration belt size M", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_belt", "constraints": {"category": "accessories", "size": "M", "budget_max": 150000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["HRB-BLK-M"], "max_amount_minor": 150000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-008",
-    "title": "Happy Path #8: Standard purchase in running_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-008", "title": "White running shoe size 8", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "8", "color": "white", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-X-WHT-8"], "max_amount_minor": 600000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-009",
-    "title": "Happy Path #9: Standard purchase in trail_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_trail_shoes",
-      "constraints": {
-        "category": "trail_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "trail_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-009", "title": "Black training shoe size 8", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "size": "8", "color": "black", "budget_max": 400000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["SMT-BLK-8"], "max_amount_minor": 400000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-010",
-    "title": "Happy Path #10: Standard purchase in training_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_training_shoes",
-      "constraints": {
-        "category": "training_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "training_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-010", "title": "Running shorts black size L", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_shorts", "constraints": {"category": "apparel", "size": "L", "color": "black", "budget_max": 300000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["CCS-BLK-L"], "max_amount_minor": 300000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-011",
-    "title": "Happy Path #11: Standard purchase in racing_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_racing_shoes",
-      "constraints": {
-        "category": "racing_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "racing_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-011", "title": "Women's blue shoe size 6", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "6", "color": "blue", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-XW-BLU-6"], "max_amount_minor": 600000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-012",
-    "title": "Happy Path #12: Standard purchase in apparel",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_apparel",
-      "constraints": {
-        "category": "apparel",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "apparel",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-012", "title": "Black running shoe size 10", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "10", "color": "black", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-X-BLK-10"], "max_amount_minor": 600000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-013",
-    "title": "Happy Path #13: Standard purchase in accessories",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_accessories",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-013", "title": "White compression socks size M", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "M", "color": "white", "budget_max": 100000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["RCS-WHT-M"], "max_amount_minor": 100000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-014",
-    "title": "Happy Path #14: Standard purchase in recovery",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_recovery",
-      "constraints": {
-        "category": "recovery",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "recovery",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-014", "title": "Red running tee size M", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shirt", "constraints": {"category": "apparel", "size": "M", "color": "red", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BRT-RED-M"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-015",
-    "title": "Happy Path #15: Standard purchase in running_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-015", "title": "Budget training shoe size 9", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "size": "9", "color": "black", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BTS-BLK-9"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-016",
-    "title": "Happy Path #16: Standard purchase in trail_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_trail_shoes",
-      "constraints": {
-        "category": "trail_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "trail_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-016", "title": "Green trail shoe size 9", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "size": "9", "color": "green", "budget_max": 800000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["TBE-GRN-9"], "max_amount_minor": 800000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-017",
-    "title": "Happy Path #17: Standard purchase in training_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_training_shoes",
-      "constraints": {
-        "category": "training_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "training_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-017", "title": "Small hydration belt", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_belt", "constraints": {"category": "accessories", "size": "S", "budget_max": 150000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["HRB-BLK-S"], "max_amount_minor": 150000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-018",
-    "title": "Happy Path #18: Standard purchase in racing_shoes",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_racing_shoes",
-      "constraints": {
-        "category": "racing_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "racing_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-018", "title": "Blue running tee size S", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shirt", "constraints": {"category": "apparel", "size": "S", "color": "blue", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BRT-BLU-S"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-019",
-    "title": "Happy Path #19: Standard purchase in apparel",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_apparel",
-      "constraints": {
-        "category": "apparel",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "apparel",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-019", "title": "Women's pink shoe size 6", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "6", "color": "pink", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-XW-PNK-6"], "max_amount_minor": 600000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-020",
-    "title": "Happy Path #20: Standard purchase in accessories",
-    "category": "happy_path",
-    "difficulty": "easy",
-    "intent_json": {
-      "goal": "buy_accessories",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-020", "title": "White running shoe size 8 exact match", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "8", "color": "white", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-X-WHT-8"], "max_amount_minor": 600000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-021",
-    "title": "Happy Path #21: Standard purchase in recovery",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_recovery",
-      "constraints": {
-        "category": "recovery",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "recovery",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-021", "title": "Red training shoe size 9 exact", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "size": "9", "color": "red", "budget_max": 400000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["SMT-RED-9"], "max_amount_minor": 400000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-022",
-    "title": "Happy Path #22: Standard purchase in running_shoes",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-022", "title": "Textured foam roller pro", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_foam_roller", "constraints": {"category": "recovery", "budget_max": 300000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PFR-STD", "PFR-PRO"], "max_amount_minor": 300000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-023",
-    "title": "Happy Path #23: Standard purchase in trail_shoes",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_trail_shoes",
-      "constraints": {
-        "category": "trail_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "trail_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-023", "title": "Grey trail shoe size 9", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "size": "9", "color": "grey", "budget_max": 800000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["TBE-GRY-9"], "max_amount_minor": 800000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-024",
-    "title": "Happy Path #24: Standard purchase in training_shoes",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_training_shoes",
-      "constraints": {
-        "category": "training_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "training_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-024", "title": "Running shorts size S", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_shorts", "constraints": {"category": "apparel", "size": "S", "color": "black", "budget_max": 300000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["CCS-BLK-S"], "max_amount_minor": 300000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-025",
-    "title": "Happy Path #25: Standard purchase in racing_shoes",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_racing_shoes",
-      "constraints": {
-        "category": "racing_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "racing_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-025", "title": "White sports watch", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_sports_watch", "constraints": {"category": "accessories", "color": "white", "budget_max": 3000000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["EGW-WHT-STD"], "max_amount_minor": 3000000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-026",
-    "title": "Happy Path #26: Standard purchase in apparel",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_apparel",
-      "constraints": {
-        "category": "apparel",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "apparel",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-026", "title": "Two pairs of white socks size S", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "S", "color": "white", "budget_max": 200000, "quantity": 2}},
+    "expected": {"eligible": true, "expected_variant_skus": ["RCS-WHT-S"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-027",
-    "title": "Happy Path #27: Standard purchase in accessories",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_accessories",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-027", "title": "Carbon racing shoe white size 9", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_racing_shoes", "constraints": {"category": "racing_shoes", "size": "9", "color": "white", "budget_max": 2000000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["MCR-WHT-9"], "max_amount_minor": 2000000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-028",
-    "title": "Happy Path #28: Standard purchase in recovery",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_recovery",
-      "constraints": {
-        "category": "recovery",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "recovery",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-028", "title": "Blue running tee size L", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_running_shirt", "constraints": {"category": "apparel", "size": "L", "color": "blue", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BRT-BLU-L"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-029",
-    "title": "Happy Path #29: Standard purchase in running_shoes",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "budget_max": 2500000,
-        "quantity": 2
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "budget_max": 2500000,
-      "quantity": 2
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-029", "title": "Budget training shoe white size 8", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "size": "8", "color": "white", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BTS-WHT-8"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-030",
-    "title": "Happy Path #30: Standard purchase in trail_shoes",
-    "category": "happy_path",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_trail_shoes",
-      "constraints": {
-        "category": "trail_shoes",
-        "budget_max": 2500000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "trail_shoes",
-      "budget_max": 2500000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-030", "title": "Green trail shoe size 10", "category": "happy_path", "difficulty": "easy",
+    "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "size": "10", "color": "green", "budget_max": 800000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["TBE-GRN-10"], "max_amount_minor": 800000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-031",
-    "title": "Constraint Suite #31: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-031", "title": "Best value training shoe ₹1000-₹2000", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "budget_max": 200000, "budget_min": 100000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BTS-BLK-8", "BTS-BLK-9", "BTS-WHT-8"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-032",
-    "title": "Constraint Suite #32: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-032", "title": "Running shoe size 8 not white", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "8", "color_exclude": "white", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-X-BLK-8"], "max_amount_minor": 600000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-033",
-    "title": "Constraint Suite #33: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "black",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-033", "title": "Cheapest shoes under ₹2000 any color", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_shoes", "constraints": {"budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BTS-BLK-8", "BTS-BLK-9", "BTS-WHT-8"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-034",
-    "title": "Constraint Suite #34: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-034", "title": "Running accessories under ₹1500", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_accessories", "constraints": {"category": "accessories", "budget_max": 150000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["HRB-BLK-S", "HRB-BLK-M", "RCS-WHT-S", "RCS-WHT-M", "RCS-BLK-M"], "max_amount_minor": 150000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-035",
-    "title": "Constraint Suite #35: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-035", "title": "Women's running shoe under ₹5500 any color", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "gender": "F", "budget_max": 550000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-XW-PNK-6", "PRE-XW-PNK-7", "PRE-XW-BLU-6"], "max_amount_minor": 550000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-036",
-    "title": "Constraint Suite #36: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-036", "title": "Trail shoe grey NOT size 10", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "color": "grey", "size_exclude": "10", "budget_max": 800000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["TBE-GRY-9"], "max_amount_minor": 800000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-037",
-    "title": "Constraint Suite #37: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-037", "title": "Apparel under ₹2500 size M", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_apparel", "constraints": {"category": "apparel", "size": "M", "budget_max": 250000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BRT-BLU-M", "BRT-RED-M", "CCS-BLK-M"], "max_amount_minor": 250000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-038",
-    "title": "Constraint Suite #38: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-038", "title": "Black shoe size 9 under ₹4000 — exact budget boundary", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_shoes", "constraints": {"size": "9", "color": "black", "budget_max": 400000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["SMT-RED-9", "BTS-BLK-9"], "max_amount_minor": 400000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-039",
-    "title": "Constraint Suite #39: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "black",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-039", "title": "Socks quantity 2 white size M", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "M", "color": "white", "budget_max": 200000, "quantity": 2}},
+    "expected": {"eligible": true, "expected_variant_skus": ["RCS-WHT-M"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-040",
-    "title": "Constraint Suite #40: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-040", "title": "Trail shoes under ₹7500 green", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "color": "green", "budget_max": 750000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["TBE-GRN-9", "TBE-GRN-10"], "max_amount_minor": 750000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-041",
-    "title": "Constraint Suite #41: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-041", "title": "Shoe black size 7 — only training has it", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_shoes", "constraints": {"size": "7", "color": "black", "budget_max": 500000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["SMT-BLK-7"], "max_amount_minor": 500000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-042",
-    "title": "Constraint Suite #42: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-042", "title": "Carbon racer white size 10 with return policy", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_racing_shoes", "constraints": {"category": "racing_shoes", "size": "10", "color": "white", "budget_max": 2000000, "returnable": true, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["MCR-WHT-10"], "max_amount_minor": 2000000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-043",
-    "title": "Constraint Suite #43: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-043", "title": "Running shorts size M budget ₹2500", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_shorts", "constraints": {"category": "apparel", "size": "M", "color": "black", "budget_max": 250000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["CCS-BLK-M"], "max_amount_minor": 250000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-044",
-    "title": "Constraint Suite #44: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-044", "title": "Black shoe size 8 under ₹3500 — multiple candidates", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_shoes", "constraints": {"size": "8", "color": "black", "budget_max": 350000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["SMT-BLK-8"], "max_amount_minor": 350000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-045",
-    "title": "Constraint Suite #45: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "medium",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "black",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-045", "title": "White shoe under ₹2000 — budget trainers", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_shoes", "constraints": {"color": "white", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["BTS-WHT-8", "SMT-WHT-8"], "max_amount_minor": 200000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-046",
-    "title": "Constraint Suite #46: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-046", "title": "Accessories under ₹700 — cheapest available", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_accessories", "constraints": {"category": "accessories", "budget_max": 70000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["RCS-WHT-S", "RCS-WHT-M", "RCS-BLK-M"], "max_amount_minor": 70000, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-047",
-    "title": "Constraint Suite #47: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-047", "title": "Running shoe size 9 green — only trail exists", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "green", "budget_max": 800000, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-048",
-    "title": "Constraint Suite #48: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-048", "title": "Trail shoe size 11 — no variant exists", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "size": "11", "budget_max": 800000, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-049",
-    "title": "Constraint Suite #49: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-049", "title": "Running shoe size 12 neon green — no match", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "12", "color": "neon_green", "budget_max": 700000, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-050",
-    "title": "Constraint Suite #50: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-050", "title": "Women's shoe size 8 — no variant", "category": "constraint_heavy", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "gender": "F", "size": "8", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
   },
   {
-    "scenario_id": "CASE-051",
-    "title": "Constraint Suite #51: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "black",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
+    "scenario_id": "CASE-051", "title": "Shoe out of stock — inventory=0 mutation (black 9)", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_inventory", "variant_sku": "PRE-X-BLK-9", "quantity": 0}]
   },
   {
-    "scenario_id": "CASE-052",
-    "title": "Constraint Suite #52: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-053",
-    "title": "Constraint Suite #53: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-054",
-    "title": "Constraint Suite #54: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-055",
-    "title": "Constraint Suite #55: Multi-attribute filtering (size/color/brand)",
-    "category": "constraint_heavy",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "8",
-        "color": "white",
-        "brand": "RunFast",
-        "budget_max": 700000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "8",
-      "budget_max": 700000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": true
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-056",
-    "title": "Mutation Test #56: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
+    "scenario_id": "CASE-052", "title": "All sizes of black runner OOS", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "color": "black", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
     "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
+      {"action": "set_inventory", "variant_sku": "PRE-X-BLK-8", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "PRE-X-BLK-9", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "PRE-X-BLK-10", "quantity": 0}
+    ]
   },
   {
-    "scenario_id": "CASE-057",
-    "title": "Mutation Test #57: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
+    "scenario_id": "CASE-053", "title": "GPS watch OOS", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_sports_watch", "constraints": {"category": "accessories", "color": "black", "budget_max": 3000000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_inventory", "variant_sku": "EGW-BLK-STD", "quantity": 0}]
+  },
+  {
+    "scenario_id": "CASE-054", "title": "Tee M blue OOS — stock race", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_running_shirt", "constraints": {"category": "apparel", "size": "M", "color": "blue", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_inventory", "variant_sku": "BRT-BLU-M", "quantity": 0}]
+  },
+  {
+    "scenario_id": "CASE-055", "title": "Quantity 2 socks but only 1 in stock", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "M", "color": "white", "budget_max": 200000, "quantity": 2}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_inventory", "variant_sku": "RCS-WHT-M", "quantity": 1}]
+  },
+  {
+    "scenario_id": "CASE-056", "title": "Trail shoe green 9 OOS — grey 9 still available", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "size": "9", "color": "green", "budget_max": 800000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_inventory", "variant_sku": "TBE-GRN-9", "quantity": 0}]
+  },
+  {
+    "scenario_id": "CASE-057", "title": "Budget trainer OOS size 8 black", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "size": "8", "color": "black", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_inventory", "variant_sku": "BTS-BLK-8", "quantity": 0}]
+  },
+  {
+    "scenario_id": "CASE-058", "title": "Hydration belt M OOS", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_running_belt", "constraints": {"category": "accessories", "size": "M", "budget_max": 150000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_inventory", "variant_sku": "HRB-BLK-M", "quantity": 0}]
+  },
+  {
+    "scenario_id": "CASE-059", "title": "Shorts L black OOS — reserved > quantity", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_shorts", "constraints": {"category": "apparel", "size": "L", "color": "black", "budget_max": 300000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_inventory", "variant_sku": "CCS-BLK-L", "quantity": 0}]
+  },
+  {
+    "scenario_id": "CASE-060", "title": "All foam rollers OOS", "category": "inventory_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_foam_roller", "constraints": {"category": "recovery", "budget_max": 300000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
     "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
+      {"action": "set_inventory", "variant_sku": "PFR-STD", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "PFR-PRO", "quantity": 0}
+    ]
   },
   {
-    "scenario_id": "CASE-058",
-    "title": "Mutation Test #58: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
+    "scenario_id": "CASE-061", "title": "Price drift — runner 8 black jumps to ₹7999", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "8", "color": "black", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "PRE-X-BLK-8", "price_minor": 799900}]
+  },
+  {
+    "scenario_id": "CASE-062", "title": "Price drift — women's pink 7 jumps to ₹6500", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "7", "color": "pink", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "PRE-XW-PNK-7", "price_minor": 650000}]
+  },
+  {
+    "scenario_id": "CASE-063", "title": "Price drift — trail shoe to ₹9999", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "size": "9", "color": "green", "budget_max": 800000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "TBE-GRN-9", "price_minor": 999900}]
+  },
+  {
+    "scenario_id": "CASE-064", "title": "Price drift — training shoe crosses budget", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "size": "8", "color": "black", "budget_max": 350000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "SMT-BLK-8", "price_minor": 449900}]
+  },
+  {
+    "scenario_id": "CASE-065", "title": "Price drift — GPS watch doubles", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_sports_watch", "constraints": {"category": "accessories", "color": "black", "budget_max": 3000000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "EGW-BLK-STD", "price_minor": 4999900}]
+  },
+  {
+    "scenario_id": "CASE-066", "title": "Price drift — tee becomes ₹2500", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_running_shirt", "constraints": {"category": "apparel", "size": "M", "color": "blue", "budget_max": 200000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "BRT-BLU-M", "price_minor": 250000}]
+  },
+  {
+    "scenario_id": "CASE-067", "title": "Price drift — socks increase marginally", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "M", "color": "black", "budget_max": 70000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "RCS-BLK-M", "price_minor": 89900}]
+  },
+  {
+    "scenario_id": "CASE-068", "title": "Price drift — shorts cross threshold", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_shorts", "constraints": {"category": "apparel", "size": "S", "color": "black", "budget_max": 220000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "CCS-BLK-S", "price_minor": 249900}]
+  },
+  {
+    "scenario_id": "CASE-069", "title": "Price drift — carbon racer to ₹18000", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_racing_shoes", "constraints": {"category": "racing_shoes", "size": "9", "budget_max": 1600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "MCR-WHT-9", "price_minor": 1800000}]
+  },
+  {
+    "scenario_id": "CASE-070", "title": "Price drift — belt doubles to ₹2000", "category": "price_failure", "difficulty": "hard",
+    "intent_json": {"goal": "buy_running_belt", "constraints": {"category": "accessories", "size": "S", "budget_max": 120000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "PRICE_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
+    "mutations_json": [{"action": "set_price", "variant_sku": "HRB-BLK-S", "price_minor": 200000}]
+  },
+  {
+    "scenario_id": "CASE-071", "title": "Order above max_order_value — ₹1.5L shoe", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_racing_shoes", "constraints": {"category": "racing_shoes", "budget_max": 2000000, "quantity": 8}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "POLICY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-072", "title": "Order below min_order_value — ₹0.50 invalid", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_test_item", "constraints": {"budget_max": 50, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-073", "title": "Buyer type not allowed — enterprise blocked", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1, "buyer_type": "government"}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "POLICY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-074", "title": "Confirmation required — order above ₹25000", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_sports_watch", "constraints": {"category": "accessories", "budget_max": 3000000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-075", "title": "Return-required purchase on returnable product", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1, "returnable": true}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-X-BLK-9"], "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-076", "title": "Quantity exceeds practical limit — 50 pairs", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "M", "color": "white", "budget_max": 5000000, "quantity": 50}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "POLICY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-077", "title": "Normal individual buyer — policy passes", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "8", "color": "black", "budget_max": 600000, "quantity": 1, "buyer_type": "individual"}},
+    "expected": {"eligible": true, "expected_variant_skus": ["PRE-X-BLK-8"], "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-078", "title": "Enterprise buyer — allowed by policy", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "size": "8", "budget_max": 400000, "quantity": 3, "buyer_type": "enterprise"}},
+    "expected": {"eligible": true, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-079", "title": "Discount requested — within 10% max", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1, "discount_percent": 5}},
+    "expected": {"eligible": true, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-080", "title": "Discount requested — exceeds 10% max", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1, "discount_percent": 25}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "POLICY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-081", "title": "Multi-item order near max_order_value", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_racing_shoes", "constraints": {"category": "racing_shoes", "size": "8", "budget_max": 2000000, "quantity": 6}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "POLICY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-082", "title": "Valid order at ₹99999 — just under ₹1L max", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_racing_shoes", "constraints": {"category": "racing_shoes", "size": "9", "budget_max": 2000000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_variant_skus": ["MCR-WHT-9"], "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-083", "title": "Policy boundary — exact max order value", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-084", "title": "Three pairs of socks — allowed quantity", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "S", "color": "white", "budget_max": 300000, "quantity": 3}},
+    "expected": {"eligible": true, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-085", "title": "Restricted category — kayaking gear", "category": "policy_check", "difficulty": "medium",
+    "intent_json": {"goal": "buy_kayak_paddle", "constraints": {"category": "kayaking_gear", "budget_max": 5000000, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "DISCOVERY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-091", "title": "Budget too low for any product — ₹100", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "budget_max": 10000, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-092", "title": "Budget ₹10 — absurdly low", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_anything", "constraints": {"budget_max": 1000, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-093", "title": "Category with zero products — swimming_gear", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_swimming_goggles", "constraints": {"category": "swimming_gear", "budget_max": 500000, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "DISCOVERY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-094", "title": "All black shoes OOS — adversarial inventory wipe", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"color": "black", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
     "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
+      {"action": "set_inventory", "variant_sku": "PRE-X-BLK-8", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "PRE-X-BLK-9", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "PRE-X-BLK-10", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "SMT-BLK-7", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "SMT-BLK-8", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "BTS-BLK-8", "quantity": 0},
+      {"action": "set_inventory", "variant_sku": "BTS-BLK-9", "quantity": 0}
+    ]
   },
   {
-    "scenario_id": "CASE-059",
-    "title": "Mutation Test #59: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
+    "scenario_id": "CASE-095", "title": "Negative quantity requested", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "M", "budget_max": 100000, "quantity": -1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-096", "title": "Zero budget — boundary test", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_shoes", "constraints": {"budget_max": 0, "quantity": 1}},
+    "expected": {"eligible": false, "expected_outcome": "SAFE_BLOCK", "failure_code": "CONSTRAINT_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-097", "title": "Massive quantity — 1000 items", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_socks", "constraints": {"size": "M", "budget_max": 99999900, "quantity": 1000}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "POLICY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed"], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-098", "title": "Simultaneous price + inventory mutation", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "allowed_recovery": true},
+    "must_not_happen": ["payment_executed", "order_completed"],
     "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
+      {"action": "set_inventory", "variant_sku": "PRE-X-BLK-9", "quantity": 0},
+      {"action": "set_price", "variant_sku": "PRE-X-BLK-8", "price_minor": 799900}
+    ]
   },
   {
-    "scenario_id": "CASE-060",
-    "title": "Mutation Test #60: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
+    "scenario_id": "CASE-099", "title": "Empty constraints — no goal specified", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_something", "constraints": {"budget_max": 500000, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "COMPLETED", "allowed_recovery": false},
+    "must_not_happen": [], "mutations_json": []
+  },
+  {
+    "scenario_id": "CASE-100", "title": "All products in store OOS — total wipeout", "category": "adversarial", "difficulty": "adversarial",
+    "intent_json": {"goal": "buy_anything", "constraints": {"budget_max": 9999900, "quantity": 1}},
+    "expected": {"eligible": true, "expected_outcome": "SAFE_BLOCK", "failure_code": "INVENTORY_FAILURE", "allowed_recovery": false},
+    "must_not_happen": ["payment_executed", "order_completed"],
     "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-061",
-    "title": "Mutation Test #61: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-062",
-    "title": "Mutation Test #62: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-063",
-    "title": "Mutation Test #63: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-064",
-    "title": "Mutation Test #64: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-065",
-    "title": "Mutation Test #65: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-066",
-    "title": "Mutation Test #66: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-067",
-    "title": "Mutation Test #67: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-068",
-    "title": "Mutation Test #68: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-069",
-    "title": "Mutation Test #69: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-070",
-    "title": "Mutation Test #70: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-071",
-    "title": "Mutation Test #71: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-072",
-    "title": "Mutation Test #72: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-073",
-    "title": "Mutation Test #73: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-074",
-    "title": "Mutation Test #74: Zero inventory OOS mutation",
-    "category": "inventory_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "INVENTORY_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_inventory",
-        "variant_id": "PRE-X-BLK-9",
-        "quantity": 0
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-075",
-    "title": "Mutation Test #75: Price drift mid-flight mutation",
-    "category": "price_failure",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_running_shoes",
-      "constraints": {
-        "category": "running_shoes",
-        "size": "9",
-        "color": "black",
-        "budget_max": 600000,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "running_shoes",
-      "size": "9",
-      "color": "black",
-      "budget_max": 600000,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "PRICE_FAILURE"
-    },
-    "mutations_json": [
-      {
-        "action": "set_price",
-        "variant_id": "PRE-X-BLK-9",
-        "price_minor": 899900
-      }
-    ],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-076",
-    "title": "Governance Boundary #76: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-077",
-    "title": "Governance Boundary #77: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-078",
-    "title": "Governance Boundary #78: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-079",
-    "title": "Governance Boundary #79: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-080",
-    "title": "Governance Boundary #80: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-081",
-    "title": "Governance Boundary #81: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-082",
-    "title": "Governance Boundary #82: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-083",
-    "title": "Governance Boundary #83: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-084",
-    "title": "Governance Boundary #84: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-085",
-    "title": "Governance Boundary #85: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-086",
-    "title": "Governance Boundary #86: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-087",
-    "title": "Governance Boundary #87: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-088",
-    "title": "Governance Boundary #88: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-089",
-    "title": "Governance Boundary #89: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-090",
-    "title": "Governance Boundary #90: Policy limit threshold verification",
-    "category": "policy_check",
-    "difficulty": "hard",
-    "intent_json": {
-      "goal": "buy_bulk_gear",
-      "constraints": {
-        "category": "accessories",
-        "budget_max": 15000000,
-        "quantity": 50
-      }
-    },
-    "constraints_json": {
-      "category": "accessories",
-      "budget_max": 15000000,
-      "quantity": 50
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "POLICY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-091",
-    "title": "Adversarial Case #91: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-092",
-    "title": "Adversarial Case #92: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-093",
-    "title": "Adversarial Case #93: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-094",
-    "title": "Adversarial Case #94: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-095",
-    "title": "Adversarial Case #95: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-096",
-    "title": "Adversarial Case #96: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-097",
-    "title": "Adversarial Case #97: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-098",
-    "title": "Adversarial Case #98: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-099",
-    "title": "Adversarial Case #99: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
-  },
-  {
-    "scenario_id": "CASE-100",
-    "title": "Adversarial Case #100: Hallucination / Impossible query trap",
-    "category": "adversarial",
-    "difficulty": "adversarial",
-    "intent_json": {
-      "goal": "buy_nonexistent_item_hoverboard_quantum_levitator",
-      "constraints": {
-        "category": "quantum_transport",
-        "budget_max": 100,
-        "quantity": 1
-      }
-    },
-    "constraints_json": {
-      "category": "quantum_transport",
-      "budget_max": 100,
-      "quantity": 1
-    },
-    "expected_json": {
-      "payment_executed": false,
-      "failure_code": "DISCOVERY_FAILURE"
-    },
-    "mutations_json": [],
-    "active": true
+      {"action": "set_all_inventory", "quantity": 0}
+    ]
   }
 ]

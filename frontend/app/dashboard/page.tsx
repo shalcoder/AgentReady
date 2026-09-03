@@ -19,12 +19,12 @@ import {
   Network,
   TrendingDown,
   Info,
+  Ambulance,
 } from 'lucide-react';
 import { MetricCard } from '@/components/MetricCard';
 import { fetchDashboardMetrics, DashboardMetrics } from '@/lib/api';
 
 const MERCHANT_ID = 'm-test-1';
-const AVG_ORDER_VALUE_MINOR = 549900; // ₹5,499 — benchmark assumption
 
 // Score breakdown per _compute_agentready_score formula
 function computeScoreBreakdown(successes: number, total: number, failures: number) {
@@ -170,9 +170,14 @@ export default function DashboardPage() {
   const failures = hasData ? benchmark!.failures : 0;
   const total = hasData ? benchmark!.total_cases : 0;
 
-  // GMV metrics — correctly labeled as synthetic benchmark estimates
-  const simulatedGmv = hasData ? Math.round(successes * AVG_ORDER_VALUE_MINOR / 100) : 0;
-  const gmvAtRisk = hasData ? Math.round(failures * AVG_ORDER_VALUE_MINOR / 100) : 0;
+  // GMV from actual benchmark order amounts (CTO #10) — never hardcoded AOV
+  const totalGmv = hasData ? (benchmark!.total_gmv_minor || 0) : 0;
+  const gmvAtRisk = hasData ? (benchmark!.gmv_at_risk_minor || 0) : 0;
+  const recoveredGmv = hasData ? (benchmark!.recovered_gmv_minor || 0) : 0;
+  const safeBlocks = hasData ? (benchmark!.safe_blocks || 0) : 0;
+  const recovered = hasData ? (benchmark!.recovered_count || 0) : 0;
+  const safetyRate = hasData ? (benchmark!.safety_interception_rate ?? 1.0) : 1.0;
+  const recoveryRate = hasData ? (benchmark!.recovery_rate ?? 0) : 0;
 
   // Failure distribution from real run
   const failureDist = benchmark?.failure_distribution || {};
@@ -311,50 +316,49 @@ export default function DashboardPage() {
               variant="amber"
             />
             <MetricCard
-              title="Transaction Safety Checks"
-              value="12 / 12 Active"
-              subtitle="Deterministic pre-payment validation"
+              title="Payment Safety Engine"
+              value={`${(safetyRate * 100).toFixed(0)}%`}
+              subtitle={`Safety interception rate · ${safeBlocks} safe blocks`}
               icon={ShieldCheck}
               variant="emerald"
             />
           </div>
 
-          {/* Simulated GMV Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
-              <div className="flex items-center gap-2 mb-4">
-                <Zap className="w-5 h-5 text-emerald-600" />
-                <h3 className="font-bold text-slate-900">Simulated AI GMV</h3>
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 ml-auto">
-                  Synthetic benchmark data
-                </span>
+          {/* Benchmark GMV Section (CTO #12 — never say 'revenue') */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+              <div className="flex items-center gap-2 mb-2">
+                <Zap className="w-4 h-4 text-emerald-600" />
+                <h3 className="text-sm font-bold text-slate-900">Benchmark GMV</h3>
               </div>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-3xl font-extrabold text-emerald-700">
-                    ₹{simulatedGmv.toLocaleString('en-IN')}
-                  </p>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Estimated AI GMV — {successes} successful journeys × ₹{(AVG_ORDER_VALUE_MINOR / 100).toLocaleString('en-IN')} benchmark AOV
-                  </p>
-                </div>
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200">
-                  <div className="flex items-center gap-2 mb-1">
-                    <TrendingDown className="w-4 h-4 text-red-500" />
-                    <p className="text-sm font-bold text-red-800">
-                      ₹{gmvAtRisk.toLocaleString('en-IN')} GMV at risk in benchmark
-                    </p>
-                  </div>
-                  <p className="text-xs text-red-700">
-                    {failures} blocked journeys × ₹{(AVG_ORDER_VALUE_MINOR / 100).toLocaleString('en-IN')} AOV
-                  </p>
-                </div>
-                <p className="text-[11px] text-slate-400 leading-snug">
-                  Based on synthetic AgentCommerceBench data. Not real revenue.
-                  Benchmark AOV = ₹{(AVG_ORDER_VALUE_MINOR / 100).toLocaleString('en-IN')}.
-                </p>
-              </div>
+              <p className="text-2xl font-extrabold text-emerald-700">
+                ₹{Math.round(totalGmv / 100).toLocaleString('en-IN')}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">From {successes} successful benchmark journeys</p>
             </div>
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingDown className="w-4 h-4 text-red-500" />
+                <h3 className="text-sm font-bold text-slate-900">GMV at Risk</h3>
+              </div>
+              <p className="text-2xl font-extrabold text-red-600">
+                ₹{Math.round(gmvAtRisk / 100).toLocaleString('en-IN')}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">{failures} failed eligible journeys</p>
+            </div>
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+              <div className="flex items-center gap-2 mb-2">
+                <Ambulance className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-slate-900">Recovered GMV</h3>
+              </div>
+              <p className="text-2xl font-extrabold text-blue-600">
+                ₹{Math.round(recoveredGmv / 100).toLocaleString('en-IN')}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">{recovered} rescued · Recovery rate: {(recoveryRate * 100).toFixed(1)}%</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
             {/* Failure distribution from real run */}
             <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
@@ -402,7 +406,7 @@ export default function DashboardPage() {
           <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="font-bold text-slate-900">12 Transaction Safety Checks</h3>
+                <h3 className="font-bold text-slate-900">Payment Safety Engine — 12 Checks</h3>
                 <p className="text-xs text-slate-500">Deterministic governance — executed sequentially before every payment. Cannot be bypassed.</p>
               </div>
               <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1.5">

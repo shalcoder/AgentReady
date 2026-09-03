@@ -22,8 +22,12 @@ export default function AuditPage() {
   async function loadData() {
     setLoading(true);
     try {
-      const data = await fetchAuditEvents(100);
+      const [data, verifyRes] = await Promise.all([
+        fetchAuditEvents(100),
+        verifyAuditChain().catch(() => null),
+      ]);
       setEvents(data.events || []);
+      if (verifyRes) setVerificationResult(verifyRes);
     } catch (err) {
       console.error(err);
     } finally {

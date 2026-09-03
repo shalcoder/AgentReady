@@ -20,6 +20,9 @@ export default function SettingsPage() {
   const [returnWindowDays, setReturnWindowDays] = useState(30);
   const [allowIndividual, setAllowIndividual] = useState(true);
   const [allowEnterprise, setAllowEnterprise] = useState(true);
+  const [allowSubstitution, setAllowSubstitution] = useState(true);
+  const [maxPriceDeltaPct, setMaxPriceDeltaPct] = useState(5);
+  const [deliveryToleranceDays, setDeliveryToleranceDays] = useState(3);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -31,6 +34,9 @@ export default function SettingsPage() {
           setMaxOrderRupees(Math.floor((p.max_order_value_minor || 10000000) / 100));
           setMinOrderRupees(Math.floor((p.min_order_value_minor || 100) / 100));
           setReturnWindowDays(p.return_policy_json?.return_window_days || 30);
+          if (p.allow_substitution !== undefined) setAllowSubstitution(p.allow_substitution);
+          if (p.max_substitution_price_delta_pct !== undefined) setMaxPriceDeltaPct(p.max_substitution_price_delta_pct);
+          if (p.delivery_tolerance_days !== undefined) setDeliveryToleranceDays(p.delivery_tolerance_days);
         }
       } catch (err) {
         console.error(err);
@@ -51,6 +57,9 @@ export default function SettingsPage() {
         max_order_value_minor: maxOrderRupees * 100,
         min_order_value_minor: minOrderRupees * 100,
         max_discount_percent: maxDiscountPercent,
+        allow_substitution: allowSubstitution,
+        max_substitution_price_delta_pct: maxPriceDeltaPct,
+        delivery_tolerance_days: deliveryToleranceDays,
         allowed_buyer_types: allowed,
         return_policy_json: {
           return_allowed: true,
@@ -143,6 +152,45 @@ export default function SettingsPage() {
               onChange={(e) => setReturnWindowDays(parseInt(e.target.value) || 7)}
               className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 font-mono font-semibold focus:outline-none focus:border-indigo-600 focus:bg-white"
             />
+          </div>
+        </div>
+
+        <div className="pt-2 border-t border-slate-100">
+          <label className="block text-xs font-bold text-slate-700 uppercase mb-2">Commerce Rescue Controls</label>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+            <div className="flex items-center gap-2 pt-2">
+              <label className="flex items-center gap-2 cursor-pointer text-sm text-slate-800 font-medium">
+                <input
+                  type="checkbox"
+                  checked={allowSubstitution}
+                  onChange={(e) => setAllowSubstitution(e.target.checked)}
+                  className="w-4 h-4 rounded accent-slate-900"
+                />
+                Allow Substitution
+              </label>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Max Price Delta (%)</label>
+              <input
+                type="number"
+                min="0"
+                max="50"
+                value={maxPriceDeltaPct}
+                onChange={(e) => setMaxPriceDeltaPct(parseInt(e.target.value) || 0)}
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 font-mono font-semibold focus:outline-none focus:border-indigo-600 focus:bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">Delivery Tolerance (Days)</label>
+              <input
+                type="number"
+                min="0"
+                max="14"
+                value={deliveryToleranceDays}
+                onChange={(e) => setDeliveryToleranceDays(parseInt(e.target.value) || 0)}
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 font-mono font-semibold focus:outline-none focus:border-indigo-600 focus:bg-white"
+              />
+            </div>
           </div>
         </div>
 

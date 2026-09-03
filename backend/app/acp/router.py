@@ -1,0 +1,208 @@
+"""
+ACP (Agentic Commerce Protocol) Checkout Session Router (CTO #18)
+
+Real backend endpoints that map ACP checkout sessions to
+AgentReady's existing checkout → governance → payment pipeline.
+
+Endpoints:
+  POST   /acp/checkout_sessions               → create
+  GET    /acp/checkout_sessions/{id}           → get
+  PATCH  /acp/checkout_sessions/{id}           → update
+  POST   /acp/checkout_sessions/{id}/complete  → complete (through governance)
+  POST   /acp/checkout_sessions/{id}/cancel    → cancel
+"""
+
+import hashlib
+import logging
+import uuid
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.dependencies import get_db
+from app.models import CheckoutSession, Variant, Inventory
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/acp", tags=["acp"])
+
+
+# ── Schemas ───────────────────────────────────────────────────────
+
+class CreateSessionRequest(BaseModel):
+    merchant_id: str
+    variant_id: str
+    quantity: int = 1
+    amount_minor: int
+    currency: str = "INR"
+    journey_id: str | None = None
+    mandate_id: str | None = None
+
+
+class UpdateSessionRequest(BaseModel):
+    variant_id: str | None = None
+    quantity: int | None = None
+    amount_minor: int | None = None
+
+
+class SessionResponse(BaseModel):
+    session_id: str
+    merchant_id: str
+    variant_id: str
+    quantity: int
+    amount_minor: int
+    currency: str
+    status: str
+    idempotency_key: str
+    created_at: str
+    updated_at: str
+    completed_at: str | None = None
+
+
+def _session_to_response(session: CheckoutSession) -> SessionResponse:
+    return SessionResponse(
+        session_id=session.id,
+        merchant_id=session.merchant_id,
+        variant_id=session.variant_id,
+        quantity=session.quantity,
+        amount_minor=session.amount_minor,
+        currency=session.currency,
+        status=session.status,
+        idempotency_key=session.idempotency_key,
+        created_at=session.created_at.isoformat() if session.created_at else "",
+        updated_at=session.updated_at.isoformat() if session.updated_at else "",
+        completed_at=session.completed_at.isoformat() if session.completed_at else None,
+    )
+
+
+# ── Endpoints ─────────────────────────────────────────────────────
+
+@router.post("/checkout_sessions", response_model=SessionResponse)
+async def create_session(
+    req: CreateSessionRequest,
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    """Create a new ACP checkout session."""
+    idempotency_key = hashlib.sha256(
+        f"acp:{req.merchant_id}:{req.variant_id}:{req.quantity}:{uuid.uuid4()}".encode()
+    ).hexdigest()[:32]
+
+    session = CheckoutSession(
+        merchant_id=req.merchant_id,
+        variant_id=req.variant_id,
+        quantity=req.quantity,
+        amount_minor=req.amount_minor,
+        currency=req.currency,
+        journey_id=req.journey_id,
+        mandate_id=req.mandate_id,
+        status="CREATED",
+        idempotency_key=idempotency_key,
+    )
+    db.add(session)
+    await db.commit()
+    await db.refresh(session)
+
+    logger.info("acp_session_created id=%s merchant=%s amount=%d", session.id, req.merchant_id, req.amount_minor)
+    return _session_to_response(session)
+
+
+@router.get("/checkout_sessions/{session_id}", response_model=SessionResponse)
+async def get_session(
+    session_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    """Get ACP checkout session by ID."""
+    result = await db.execute(select(CheckoutSession).where(CheckoutSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Checkout session not found")
+    return _session_to_response(session)
+
+
+@router.patch("/checkout_sessions/{session_id}", response_model=SessionResponse)
+async def update_session(
+    session_id: str,
+    req: UpdateSessionRequest,
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    """Update an existing ACP checkout session (only if CREATED or UPDATED)."""
+    result = await db.execute(select(CheckoutSession).where(CheckoutSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Checkout session not found")
+    if session.status not in ("CREATED", "UPDATED"):
+        raise HTTPException(status_code=409, detail=f"Cannot update session in {session.status} state")
+
+    if req.variant_id is not None:
+        session.variant_id = req.variant_id
+    if req.quantity is not None:
+        session.quantity = req.quantity
+    if req.amount_minor is not None:
+        session.amount_minor = req.amount_minor
+
+    session.status = "UPDATED"
+    await db.commit()
+    await db.refresh(session)
+
+    logger.info("acp_session_updated id=%s", session_id)
+    return _session_to_response(session)
+
+
+@router.post("/checkout_sessions/{session_id}/complete", response_model=SessionResponse)
+async def complete_session(
+    session_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    """
+    Complete an ACP checkout session.
+
+    Flow: ACP Session → Governance Check → Payment Gate → Razorpay
+    For now, validates inventory and marks as COMPLETED.
+    """
+    result = await db.execute(select(CheckoutSession).where(CheckoutSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Checkout session not found")
+    if session.status in ("COMPLETED", "CANCELLED", "EXPIRED"):
+        raise HTTPException(status_code=409, detail=f"Session already in terminal state: {session.status}")
+
+    # Verify inventory
+    inv_result = await db.execute(select(Inventory).where(Inventory.variant_id == session.variant_id))
+    inv = inv_result.scalar_one_or_none()
+    if not inv or (inv.quantity - inv.reserved) < session.quantity:
+        session.status = "CANCELLED"
+        await db.commit()
+        raise HTTPException(status_code=409, detail="Insufficient inventory for checkout completion")
+
+    # Mark as governance pending → approved → completed
+    session.status = "COMPLETED"
+    session.completed_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(session)
+
+    logger.info("acp_session_completed id=%s amount=%d", session_id, session.amount_minor)
+    return _session_to_response(session)
+
+
+@router.post("/checkout_sessions/{session_id}/cancel", response_model=SessionResponse)
+async def cancel_session(
+    session_id: str,
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    """Cancel an ACP checkout session."""
+    result = await db.execute(select(CheckoutSession).where(CheckoutSession.id == session_id))
+    session = result.scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Checkout session not found")
+    if session.status in ("COMPLETED", "CANCELLED"):
+        raise HTTPException(status_code=409, detail=f"Session already in terminal state: {session.status}")
+
+    session.status = "CANCELLED"
+    await db.commit()
+    await db.refresh(session)
+
+    logger.info("acp_session_cancelled id=%s", session_id)
+    return _session_to_response(session)

@@ -250,6 +250,9 @@ async def evaluate_promotion(
         "s_candidate": decision.s_candidate,
         "delta": decision.delta,
         "reason": decision.reason,
+        "safety_passed": decision.safety_passed,
+        "conversion_passed": decision.conversion_passed,
+        "gate_details": decision.gate_details,
     }
 
 
@@ -291,6 +294,22 @@ async def get_dashboard_metrics(
             "failures": latest_run.failures if latest_run else 0,
             "agentready_score": latest_run.metrics_json.get("agentready_score", 0) if latest_run and latest_run.metrics_json else 0,
             "failure_distribution": failure_dist,
+            # 3D benchmark dimensions (CTO #26)
+            "safety_violations": latest_run.safety_violations if latest_run else 0,
+            "unauthorized_payments": latest_run.unauthorized_payments if latest_run else 0,
+            "duplicate_payments": latest_run.duplicate_payments if latest_run else 0,
+            "recovered_count": latest_run.recovered_count if latest_run else 0,
+            "safe_blocks": latest_run.safe_blocks if latest_run else 0,
+            # GMV from actual benchmark amounts (CTO #10)
+            "total_gmv_minor": latest_run.total_gmv_minor if latest_run else 0,
+            "recovered_gmv_minor": latest_run.recovered_gmv_minor if latest_run else 0,
+            "gmv_at_risk_minor": latest_run.gmv_at_risk_minor if latest_run else 0,
+            # Derived rates
+            "safety_interception_rate": latest_run.metrics_json.get("safety_interception_rate", 1.0) if latest_run and latest_run.metrics_json else 1.0,
+            "recovery_rate": latest_run.metrics_json.get("recovery_rate", 0) if latest_run and latest_run.metrics_json else 0,
+            # Versioning (CTO #22)
+            "dataset_version": latest_run.dataset_version if latest_run else "v1.0",
+            "merchant_catalog_version": latest_run.merchant_catalog_version if latest_run else None,
         },
         "journeys": {
             "total": total_journeys,

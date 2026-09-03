@@ -258,7 +258,14 @@ export default function FailuresPage() {
           {[
             { label: 'Total Failures', value: totalFailures, sub: 'in latest benchmark run', color: 'text-red-700' },
             { label: 'Failure Types', value: activeCodes.length, sub: 'distinct failure codes', color: 'text-amber-700' },
-            { label: 'Estimated GMV at Risk', value: `₹${Math.round(totalFailures * aov / 100).toLocaleString('en-IN')}`, sub: `benchmark AOV × ${totalFailures} failures`, color: 'text-slate-900' },
+            {
+              label: 'Benchmark GMV at Risk',
+              value: latestRun?.gmv_at_risk_minor
+                ? `₹${Math.round(latestRun.gmv_at_risk_minor / 100).toLocaleString('en-IN')}`
+                : `₹${Math.round(totalFailures * aov / 100).toLocaleString('en-IN')}`,
+              sub: latestRun?.gmv_at_risk_minor ? 'from benchmark scenario amounts' : `benchmark AOV × ${totalFailures} failures`,
+              color: 'text-red-700'
+            },
             { label: 'Critical Failures', value: Object.entries(byCode).filter(([c]) => TAXONOMY[c]?.severity === 'critical').reduce((s, [, f]) => s + f.length, 0), sub: 'need immediate attention', color: 'text-red-700' },
           ].map(s => (
             <div key={s.label} className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">

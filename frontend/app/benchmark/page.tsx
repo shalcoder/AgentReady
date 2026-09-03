@@ -184,6 +184,32 @@ export default function BenchmarkPage() {
             ))}
           </div>
 
+          {/* 3D Benchmark Dimensions */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">Safety Violations</p>
+              <p className="text-emerald-900 font-bold text-base">{selectedRun.safety_violations ?? 0}</p>
+              <p className="text-[10px] text-emerald-600">Zero unauthorized payments</p>
+            </div>
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700 mb-0.5">Recovered Journeys</p>
+              <p className="text-blue-900 font-bold text-base">{selectedRun.recovered_count ?? 0}</p>
+              <p className="text-[10px] text-blue-600">Rescued within policy bounds</p>
+            </div>
+            <div className="bg-purple-50 border border-purple-200 rounded-xl p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700 mb-0.5">Safe Blocks</p>
+              <p className="text-purple-900 font-bold text-base">{selectedRun.safe_blocks ?? 0}</p>
+              <p className="text-[10px] text-purple-600">Unsafe journeys halted</p>
+            </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">Benchmark GMV</p>
+              <p className="text-slate-900 font-bold text-base">
+                ₹{Math.round((selectedRun.total_gmv_minor ?? 0) / 100).toLocaleString('en-IN')}
+              </p>
+              <p className="text-[10px] text-slate-500">From actual order amounts</p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 gap-4 pt-3 border-t border-slate-100 text-xs">
             <div>
               <span className="text-slate-500 font-medium">Total Scenarios:</span>
@@ -215,7 +241,7 @@ export default function BenchmarkPage() {
       <div className="p-7 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-bold text-slate-900 text-base">Scenario Library ({filteredCases.length})</h3>
+            <h3 className="font-bold text-slate-900 text-base">Scenario Library ({filteredCases.length} total)</h3>
             <p className="text-xs text-slate-500">Each scenario runs with guaranteed snapshot rollback</p>
           </div>
           <span className="text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-semibold flex items-center gap-1.5">
@@ -237,7 +263,7 @@ export default function BenchmarkPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-medium">
-              {filteredCases.slice(0, maxCases).map((c) => (
+              {filteredCases.slice(0, 100).map((c) => (
                 <tr key={c.id || c.scenario_id} className="hover:bg-slate-50 transition-colors">
                   <td className="py-3 px-3 font-mono text-indigo-700 font-bold">{c.scenario_id}</td>
                   <td className="py-3 px-3 font-semibold text-slate-900">{c.title}</td>

@@ -193,6 +193,9 @@ from app.checkout.router import router as checkout_router
 from app.benchmark.router import router as benchmark_router
 from app.payment.webhooks import router as webhook_router
 from app.buyer.router import router as buyer_router
+from app.rescue.router import router as rescue_router
+from app.acp.router import router as acp_router
+from app.ap2.router import router as ap2_router
 
 app.include_router(merchant_router)
 app.include_router(journey_router)
@@ -200,5 +203,53 @@ app.include_router(checkout_router)
 app.include_router(benchmark_router)
 app.include_router(webhook_router)
 app.include_router(buyer_router)
+app.include_router(rescue_router)
+app.include_router(acp_router)
+app.include_router(ap2_router)
+
+
+# ─── Capability Manifest (CTO #16) ───────────────────────────────
+
+@app.get("/.well-known/agentready", tags=["Discovery"])
+async def agentready_manifest() -> dict:
+    """
+    Machine-readable capability manifest for AI systems to discover
+    merchant capabilities, protocol support, and tool tiers.
+    """
+    return {
+        "merchant_id": "runfast-sports",
+        "agentready_version": "1.1.0",
+        "capabilities": {
+            "catalog_search": "SUPPORTED",
+            "inventory": "SUPPORTED",
+            "pricing": "SUPPORTED",
+            "delivery": "SUPPORTED",
+            "returns": "SUPPORTED",
+            "checkout": "SUPPORTED",
+            "payment": "GOVERNED",
+            "rescue": "SUPPORTED",
+            "audit_trail": "SUPPORTED",
+        },
+        "protocols": {
+            "agentready_api": {"status": "SUPPORTED", "version": "1.1.0"},
+            "mcp": {"status": "SUPPORTED", "note": "internal tool layer"},
+            "acp": {"status": "EXPERIMENTAL", "version": "2026-04-17"},
+            "ap2": {"status": "EXPERIMENTAL", "version": "0.2"},
+            "uap": {"status": "NOT_IMPLEMENTED"},
+            "x402": {"status": "NOT_IMPLEMENTED"},
+        },
+        "tool_tiers": {
+            "read": ["search_catalog", "check_inventory", "get_policy", "get_delivery_estimate"],
+            "propose": ["propose_checkout"],
+            "gated": ["complete_checkout"],
+            "internal_only": ["payment_execution", "audit_chain_write"],
+        },
+        "rescue": {
+            "max_attempts": 2,
+            "max_candidates": 5,
+            "constraint_policy": "hard_constraints_immutable",
+        },
+    }
+
 
 logger.info("agentready_routes_registered")

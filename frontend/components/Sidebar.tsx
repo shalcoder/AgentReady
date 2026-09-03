@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -15,6 +16,11 @@ import {
   Store,
   Network,
   X,
+  Ambulance,
+  CheckCircle2,
+  Circle,
+  ArrowRight,
+  XCircle,
 } from 'lucide-react';
 import { NAV_GROUPS, PAGE_META } from '@/lib/nav';
 
@@ -25,11 +31,75 @@ const ICONS: Record<string, typeof LayoutDashboard> = {
   '/journeys': Compass,
   '/benchmark': PlayCircle,
   '/failures': AlertTriangle,
+  '/rescue': Ambulance,
   '/optimization': Sparkles,
   '/gateway': Network,
   '/audit': ShieldCheck,
   '/settings': Settings,
 };
+
+// ── Lifecycle Stepper (CTO #13, #14) ─────────────────────────────
+// Renders from backend state, not from counts.
+
+const LIFECYCLE_STEPS = [
+  { key: 'SCAN', label: 'Scan', states: ['SCAN_COMPLETE', 'TESTING', 'TEST_COMPLETE', 'DIAGNOSING', 'DIAGNOSIS_COMPLETE', 'OPTIMIZING', 'OPTIMIZATION_AVAILABLE', 'OPTIMIZATION_VALIDATED', 'VALIDATING', 'AI_READY'] },
+  { key: 'TEST', label: 'Test', states: ['TEST_COMPLETE', 'DIAGNOSING', 'DIAGNOSIS_COMPLETE', 'OPTIMIZING', 'OPTIMIZATION_AVAILABLE', 'OPTIMIZATION_VALIDATED', 'VALIDATING', 'AI_READY'] },
+  { key: 'DIAGNOSE', label: 'Diagnose', states: ['DIAGNOSIS_COMPLETE', 'OPTIMIZING', 'OPTIMIZATION_AVAILABLE', 'OPTIMIZATION_VALIDATED', 'VALIDATING', 'AI_READY'] },
+  { key: 'OPTIMIZE', label: 'Optimize', states: ['OPTIMIZATION_AVAILABLE', 'OPTIMIZATION_VALIDATED', 'VALIDATING', 'AI_READY'] },
+  { key: 'VERIFY', label: 'Verify', states: ['OPTIMIZATION_VALIDATED', 'VALIDATING', 'AI_READY'] },
+  { key: 'GO_LIVE', label: 'Go Live', states: ['AI_READY'] },
+];
+
+const FAILED_STATES = ['SCAN_FAILED', 'BENCHMARK_FAILED', 'OPTIMIZATION_REJECTED'];
+
+function LifecycleStepper({ state }: { state: string }) {
+  const isFailed = FAILED_STATES.includes(state);
+
+  return (
+    <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/80">
+      <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">
+        Lifecycle
+      </div>
+      <div className="flex items-center gap-0.5 overflow-x-auto">
+        {LIFECYCLE_STEPS.map((step, i) => {
+          const isComplete = step.states.includes(state);
+          const isActive = !isComplete && (i === 0 || LIFECYCLE_STEPS[i - 1].states.includes(state));
+          const isFailedStep = isFailed && isActive;
+
+          return (
+            <div key={step.key} className="flex items-center">
+              <div className="flex flex-col items-center" title={step.label}>
+                {isComplete ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                ) : isFailedStep ? (
+                  <XCircle className="w-4 h-4 text-red-500" />
+                ) : isActive ? (
+                  <div className="w-4 h-4 rounded-full border-2 border-blue-500 bg-blue-50 flex items-center justify-center">
+                    <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                  </div>
+                ) : (
+                  <Circle className="w-4 h-4 text-slate-300" />
+                )}
+                <span className={`text-[9px] mt-0.5 font-semibold leading-none ${
+                  isComplete ? 'text-emerald-600' :
+                  isFailedStep ? 'text-red-500' :
+                  isActive ? 'text-blue-600' : 'text-slate-400'
+                }`}>
+                  {step.label}
+                </span>
+              </div>
+              {i < LIFECYCLE_STEPS.length - 1 && (
+                <ArrowRight className={`w-3 h-3 mx-0.5 shrink-0 ${
+                  isComplete ? 'text-emerald-400' : 'text-slate-300'
+                }`} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function Sidebar({
   mobileOpen = false,
@@ -39,6 +109,16 @@ export function Sidebar({
   onClose?: () => void;
 }) {
   const pathname = usePathname();
+  const [lifecycleState, setLifecycleState] = useState('NOT_STARTED');
+
+  useEffect(() => {
+    // Fetch lifecycle from backend
+    const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    fetch(`${API_BASE}/api/v1/merchants/default/lifecycle`, { cache: 'no-store' })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => { if (data?.state) setLifecycleState(data.state); })
+      .catch(() => {}); // silently fail — sidebar still works
+  }, []);
 
   const navBody = (
     <>
@@ -55,6 +135,8 @@ export function Sidebar({
           </div>
         </Link>
       </div>
+
+      <LifecycleStepper state={lifecycleState} />
 
       <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto" aria-label="Product">
         {NAV_GROUPS.map((group) => (
@@ -79,8 +161,8 @@ export function Sidebar({
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-neon-cyan' : 'text-slate-400'}`} />
-                    <span className="flex-1 leading-snug">{item.label}</span>
+                    {Icon && <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-neon-cyan' : 'text-slate-400'}`} />}
+                    <span className="flex-1 leading-snug">{item?.label ?? href}</span>
                     {isActive && (
                       <span className="w-1.5 h-1.5 rounded-full bg-neon-cyan" aria-hidden />
                     )}

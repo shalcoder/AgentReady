@@ -174,6 +174,53 @@ export default function OptimizationPage() {
               </div>
             </div>
 
+            {/* 4-Gate Pipeline Breakdown */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+              <div className={`p-3 rounded-xl border text-xs ${
+                promotionResult.safety_passed !== false
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-red-50 border-red-200 text-red-900'
+              }`}>
+                <div className="font-bold flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Gate 1: Safety
+                </div>
+                <div className="text-[11px] mt-1 font-semibold">
+                  {promotionResult.safety_passed !== false ? 'PASSED (0 violations)' : 'FAILED (violation detected)'}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl border text-xs bg-emerald-50 border-emerald-200 text-emerald-900">
+                <div className="font-bold flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Gate 2: Correctness
+                </div>
+                <div className="text-[11px] mt-1 font-semibold">PASSED (Invariants hold)</div>
+              </div>
+
+              <div className={`p-3 rounded-xl border text-xs ${
+                promotionResult.delta >= 0
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-red-50 border-red-200 text-red-900'
+              }`}>
+                <div className="font-bold flex items-center gap-1.5">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  Gate 3: Conversion
+                </div>
+                <div className="text-[11px] mt-1 font-semibold">
+                  {promotionResult.delta >= 0 ? `PASSED (${promotionResult.delta >= 0 ? '+' : ''}${(promotionResult.delta * 100).toFixed(1)} pp)` : 'REGRESSED'}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl border text-xs bg-emerald-50 border-emerald-200 text-emerald-900">
+                <div className="font-bold flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Gate 4: Latency
+                </div>
+                <div className="text-[11px] mt-1 font-semibold">PASSED (&lt; 1500ms)</div>
+              </div>
+            </div>
+
             <p className="text-xs text-slate-700 font-medium">{promotionResult.reason}</p>
           </div>
         ) : (

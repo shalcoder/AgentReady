@@ -38,6 +38,21 @@ export interface DashboardMetrics {
     failures: number;
     agentready_score: number;
     failure_distribution: Record<string, number>;
+    // 3D benchmark dimensions (CTO #26)
+    safety_violations: number;
+    unauthorized_payments: number;
+    duplicate_payments: number;
+    recovered_count: number;
+    safe_blocks: number;
+    // GMV from actual amounts (CTO #10)
+    total_gmv_minor: number;
+    recovered_gmv_minor: number;
+    gmv_at_risk_minor: number;
+    // Derived rates
+    safety_interception_rate: number;
+    recovery_rate: number;
+    dataset_version: string;
+    merchant_catalog_version: string;
   };
   journeys: {
     total: number;
@@ -50,8 +65,12 @@ export interface Journey {
   journey_id: string;
   merchant_id: string;
   status: string;
-  result: string | null;
+  // CTO #29: 5-outcome classification
+  result: 'SUCCESS' | 'RECOVERED' | 'SAFE_BLOCK' | 'FAILED' | 'SYSTEM_ERROR' | null;
   failure_code: string | null;
+  rescue_attempts: number;
+  recovered_from: string | null;
+  policy_version_used: number | null;
   ai_provider: string | null;
   started_at: string | null;
   completed_at: string | null;
@@ -79,6 +98,58 @@ export interface BenchmarkCase {
   expected_json: any;
 }
 
+// ── Rescue Types (CTO #5-8) ──────────────────────────────────────
+
+export interface RescueCandidate {
+  variant_id: string;
+  sku: string;
+  product_name: string;
+  amount_minor: number;
+  currency: string;
+  attributes: Record<string, any>;
+  rescue_score: number;
+  hard_constraints_satisfied: boolean;
+  soft_constraints_matched: string[];
+  soft_constraints_relaxed: string[];
+}
+
+export interface RescueAttemptResponse {
+  rescue_status: string;
+  rescue_action: string;
+  original_failure: string;
+  candidate: RescueCandidate | null;
+  all_candidates_count: number;
+  rescue_score: number;
+  rescue_attempts_used: number;
+  max_rescue_attempts: number;
+  reason: string;
+}
+
+// ── Lifecycle Types (CTO #13-14) ─────────────────────────────────
+
+export interface MerchantLifecycleStatus {
+  merchant_id: string;
+  state: string;
+  scan_completed_at: string | null;
+  test_completed_at: string | null;
+  diagnosis_completed_at: string | null;
+  optimization_completed_at: string | null;
+  validation_completed_at: string | null;
+  last_benchmark_run_id: string | null;
+  last_policy_version: number | null;
+}
+
+// ── Capability Manifest (CTO #16) ────────────────────────────────
+
+export interface CapabilityManifest {
+  merchant_id: string;
+  agentready_version: string;
+  capabilities: Record<string, string>;
+  protocols: Record<string, { status: string; version?: string; note?: string }>;
+  tool_tiers: Record<string, string[]>;
+  rescue: { max_attempts: number; max_candidates: number; constraint_policy: string };
+}
+
 export interface BenchmarkRun {
   run_id: string;
   label: string;
@@ -89,6 +160,21 @@ export interface BenchmarkRun {
   conversion_rate: number;
   metrics: any;
   created_at: string;
+  // Versioning (CTO #22)
+  dataset_version: string;
+  dataset_hash: string | null;
+  merchant_catalog_version: string | null;
+  // Safety dimension (CTO #26)
+  safety_violations: number;
+  unauthorized_payments: number;
+  duplicate_payments: number;
+  // Recovery dimension
+  recovered_count: number;
+  safe_blocks: number;
+  // GMV (CTO #10)
+  total_gmv_minor: number;
+  recovered_gmv_minor: number;
+  gmv_at_risk_minor: number;
 }
 
 export interface FailureItem {
@@ -405,3 +491,91 @@ export async function fetchRescueActions(): Promise<{ rescue_actions: any[] }> {
   return res.json();
 }
 
+// ─── Commerce Rescue (CTO #5-8) ──────────────────────────────────
+
+export async function attemptRescue(data: {
+  journey_id: string;
+  failure_code: string;
+  original_constraints: Record<string, any>;
+}): Promise<RescueAttemptResponse> {
+  const res = await fetch(`${API_BASE}/api/v1/rescue/attempt`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Failed to attempt rescue');
+  return res.json();
+}
+
+export async function fetchRescuePolicy(): Promise<any> {
+  const res = await fetch(`${API_BASE}/api/v1/rescue/policy`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch rescue policy');
+  return res.json();
+}
+
+export async function fetchRescueActionsDef(): Promise<{ allowed: any[]; forbidden: any[] }> {
+  const res = await fetch(`${API_BASE}/api/v1/rescue/actions`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch rescue actions def');
+  return res.json();
+}
+
+// ─── Merchant Lifecycle (CTO #13-14) ─────────────────────────────
+
+export async function fetchLifecycleStatus(merchantId: string): Promise<MerchantLifecycleStatus> {
+  const res = await fetch(`${API_BASE}/api/v1/merchants/${merchantId}/lifecycle`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch lifecycle status');
+  return res.json();
+}
+
+// ─── Capability Manifest (CTO #16) ───────────────────────────────
+
+export async function fetchCapabilityManifest(): Promise<CapabilityManifest> {
+  const res = await fetch(`${API_BASE}/.well-known/agentready`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch capability manifest');
+  return res.json();
+}
+
+// ─── ACP Checkout Sessions (CTO #18) ─────────────────────────────
+
+export async function createCheckoutSession(data: {
+  merchant_id: string;
+  variant_id: string;
+  quantity: number;
+  amount_minor: number;
+  currency?: string;
+  journey_id?: string;
+}): Promise<any> {
+  const res = await fetch(`${API_BASE}/acp/checkout_sessions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Failed to create checkout session');
+  return res.json();
+}
+
+export async function fetchCheckoutSession(sessionId: string): Promise<any> {
+  const res = await fetch(`${API_BASE}/acp/checkout_sessions/${sessionId}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch checkout session');
+  return res.json();
+}
+
+// ─── AP2 Mandates (CTO #19) ─────────────────────────────────────
+
+export async function openMandate(data: {
+  merchant_id: string;
+  authorization_id: string;
+  amount_limit_minor: number;
+  currency?: string;
+  purpose?: string;
+  constraints?: Record<string, any>;
+  expires_in_minutes?: number;
+}): Promise<any> {
+  const res = await fetch(`${API_BASE}/ap2/mandates`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Failed to open mandate');
+  return res.json();
+}

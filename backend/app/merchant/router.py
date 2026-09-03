@@ -470,3 +470,53 @@ async def get_merchant_readiness(merchant_id: str, db: AsyncSession = Depends(ge
             "has_policy": active_policy is not None,
         }
     }
+
+
+# ─── Merchant Lifecycle (CTO #13, #14) ────────────────────────────
+
+@router.get("/merchants/{merchant_id}/lifecycle")
+async def get_lifecycle(
+    merchant_id: str,
+    db: AsyncSession = Depends(get_db),
+):
+    """Return merchant lifecycle state machine status."""
+    from app.models import MerchantLifecycle
+
+    # Support 'default' as merchant_id — resolve to first merchant
+    if merchant_id == "default":
+        result = await db.execute(select(Merchant).limit(1))
+        m = result.scalar_one_or_none()
+        if not m:
+            return {"state": "NOT_STARTED", "merchant_id": None}
+        merchant_id = m.id
+
+    result = await db.execute(
+        select(MerchantLifecycle).where(MerchantLifecycle.merchant_id == merchant_id)
+    )
+    lc = result.scalar_one_or_none()
+
+    if not lc:
+        return {
+            "merchant_id": merchant_id,
+            "state": "NOT_STARTED",
+            "scan_completed_at": None,
+            "test_completed_at": None,
+            "diagnosis_completed_at": None,
+            "optimization_completed_at": None,
+            "validation_completed_at": None,
+            "last_benchmark_run_id": None,
+            "last_policy_version": None,
+        }
+
+    return {
+        "merchant_id": lc.merchant_id,
+        "state": lc.state,
+        "scan_completed_at": lc.scan_completed_at.isoformat() if lc.scan_completed_at else None,
+        "test_completed_at": lc.test_completed_at.isoformat() if lc.test_completed_at else None,
+        "diagnosis_completed_at": lc.diagnosis_completed_at.isoformat() if lc.diagnosis_completed_at else None,
+        "optimization_completed_at": lc.optimization_completed_at.isoformat() if lc.optimization_completed_at else None,
+        "validation_completed_at": lc.validation_completed_at.isoformat() if lc.validation_completed_at else None,
+        "last_benchmark_run_id": lc.last_benchmark_run_id,
+        "last_policy_version": lc.last_policy_version,
+    }
+

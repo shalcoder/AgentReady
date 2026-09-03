@@ -41,18 +41,24 @@ export const PAGE_META: Record<string, NavItem> = {
     href: '/failures',
     label: 'Failure analysis',
     description: 'Root-cause clusters and recommended fixes',
-    next: { href: '/optimization', label: 'Generate catalog fixes' },
+    next: { href: '/rescue', label: 'Attempt commerce rescue' },
+  },
+  '/rescue': {
+    href: '/rescue',
+    label: 'Commerce Rescue',
+    description: 'Recover failed transactions within policy bounds',
+    next: { href: '/optimization', label: 'Review optimizations' },
   },
   '/optimization': {
     href: '/optimization',
     label: 'Optimization',
-    description: 'Promote catalog changes only if score does not drop',
+    description: 'Promote catalog changes only if safety stays perfect',
     next: { href: '/gateway', label: 'Review the commerce gateway' },
   },
   '/gateway': {
     href: '/gateway',
     label: 'Commerce gateway',
-    description: 'Tools AI buyers can call, and what stays gated',
+    description: 'Tools AI buyers can call, protocol status, and capability manifest',
     next: { href: '/audit', label: 'Open the audit trail' },
   },
   '/audit': {
@@ -64,13 +70,13 @@ export const PAGE_META: Record<string, NavItem> = {
   '/settings': {
     href: '/settings',
     label: 'Merchant policy',
-    description: 'Spend limits, return window, and allowed buyer types',
+    description: 'Spend limits, rescue controls, and allowed buyer types',
   },
 };
 
 export const NAV_GROUPS = [
   {
-    label: 'Start here',
+    label: 'Start',
     items: ['/dashboard', '/onboarding'] as const,
   },
   {
@@ -79,11 +85,15 @@ export const NAV_GROUPS = [
   },
   {
     label: 'Improve',
-    items: ['/failures', '/optimization'] as const,
+    items: ['/failures', '/rescue', '/optimization'] as const,
   },
   {
-    label: 'Platform',
-    items: ['/gateway', '/audit', '/settings'] as const,
+    label: 'Connect',
+    items: ['/gateway'] as const,
+  },
+  {
+    label: 'Govern',
+    items: ['/settings', '/audit'] as const,
   },
 ];
 

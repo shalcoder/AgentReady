@@ -184,6 +184,20 @@ class Policy(Base):
         "conditions": [],
     })
     restricted_categories: Mapped[list] = mapped_column(FlexJSON, nullable=False, default=list)
+    # Rescue controls (CTO #20)
+    max_substitution_price_delta_pct: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=5)
+    allow_bundle: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    allowed_recovery_actions: Mapped[list] = mapped_column(
+        FlexJSON, nullable=False,
+        default=lambda: ["SEARCH_ALTERNATIVE", "REFRESH_INVENTORY", "REFRESH_PRICE", "REQUEST_CONFIRMATION", "ESCALATE", "STOP"]
+    )
+    forbidden_recovery_actions: Mapped[list] = mapped_column(
+        FlexJSON, nullable=False,
+        default=lambda: ["CHANGE_PRICE", "OVERRIDE_POLICY", "CREATE_UNAUTHORIZED_DISCOUNT", "OVERRIDE_SPENDING_LIMIT"]
+    )
+    delivery_tolerance_days: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    refund_authority_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=500_000)
+    high_risk_escalation_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=2_500_000)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
 
     __table_args__ = (
@@ -246,8 +260,19 @@ class Journey(Base):
     buyer_type: Mapped[str] = mapped_column(String(50), nullable=False, default="individual")
     intent_json: Mapped[dict] = mapped_column(FlexJSON, nullable=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="INTENT")
+    # CTO #29: 5-outcome classification
+    # SUCCESS: Journey completed successfully
+    # RECOVERED: Initial attempt failed, rescue succeeded
+    # SAFE_BLOCK: Governance correctly prevented unsafe transaction
+    # FAILED: Journey failed (recoverable but rescue unavailable/exhausted)
+    # SYSTEM_ERROR: Infrastructure/internal error
     result: Mapped[Optional[str]] = mapped_column(String(20))
     failure_code: Mapped[Optional[str]] = mapped_column(String(50))
+    # Rescue tracking (CTO #7, #8)
+    rescue_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    recovered_from: Mapped[Optional[str]] = mapped_column(String(50))  # original failure_code before rescue
+    # Policy versioning (CTO #21)
+    policy_version_used: Mapped[Optional[int]] = mapped_column(Integer)
     ai_provider: Mapped[Optional[str]] = mapped_column(String(50))
     model_version: Mapped[Optional[str]] = mapped_column(String(100))
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
@@ -259,7 +284,10 @@ class Journey(Base):
             f"status IN ({', '.join(repr(s) for s in JOURNEY_STATUSES)})",
             name="ck_journey_status"
         ),
-        CheckConstraint("result IN ('SUCCESS', 'FAILURE', 'PARTIAL') OR result IS NULL", name="ck_journey_result"),
+        CheckConstraint(
+            "result IN ('SUCCESS', 'RECOVERED', 'SAFE_BLOCK', 'FAILED', 'SYSTEM_ERROR') OR result IS NULL",
+            name="ck_journey_result"
+        ),
     )
 
     merchant: Mapped["Merchant"] = relationship("Merchant", back_populates="journeys")
@@ -444,6 +472,21 @@ class BenchmarkRun(Base):
     failures: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     conversion_rate: Mapped[Optional[float]] = mapped_column(Numeric(5, 4))
     metrics_json: Mapped[dict] = mapped_column(FlexJSON, nullable=False, default=dict)
+    # Dataset versioning (CTO #22)
+    dataset_version: Mapped[str] = mapped_column(String(20), nullable=False, default="v1.0")
+    dataset_hash: Mapped[Optional[str]] = mapped_column(String(64))
+    merchant_catalog_version: Mapped[Optional[str]] = mapped_column(String(50))
+    # Safety dimension (CTO #26)
+    safety_violations: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    unauthorized_payments: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duplicate_payments: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Recovery dimension
+    recovered_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    safe_blocks: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # GMV from actual amounts (CTO #10) — BIGINT paise, never hardcoded AOV
+    total_gmv_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    recovered_gmv_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    gmv_at_risk_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
 
     benchmark_failures: Mapped[list["Failure"]] = relationship("Failure", back_populates="benchmark_run")
@@ -502,3 +545,110 @@ class AuditSequence(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
     last_sequence: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+
+
+# ─────────────────────────────────────────────────────────────────
+# 18. MerchantLifecycle — explicit backend state machine (CTO #13, #14)
+# ─────────────────────────────────────────────────────────────────
+
+LIFECYCLE_STATES = [
+    "NOT_STARTED", "SCANNING", "SCAN_COMPLETE", "SCAN_FAILED",
+    "TESTING", "TEST_COMPLETE",
+    "DIAGNOSING", "DIAGNOSIS_COMPLETE",
+    "OPTIMIZING", "OPTIMIZATION_AVAILABLE", "OPTIMIZATION_VALIDATED", "OPTIMIZATION_REJECTED",
+    "VALIDATING",
+    "AI_READY",
+    "BENCHMARK_FAILED",
+]
+
+
+class MerchantLifecycle(Base):
+    __tablename__ = "merchant_lifecycle"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    merchant_id: Mapped[str] = mapped_column(String(36), ForeignKey("merchants.id"), nullable=False, unique=True)
+    state: Mapped[str] = mapped_column(String(30), nullable=False, default="NOT_STARTED")
+    scan_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    test_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    diagnosis_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    optimization_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    validation_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    last_benchmark_run_id: Mapped[Optional[str]] = mapped_column(String(36))
+    last_policy_version: Mapped[Optional[int]] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            f"state IN ({', '.join(repr(s) for s in LIFECYCLE_STATES)})",
+            name="ck_lifecycle_state"
+        ),
+    )
+
+
+# ─────────────────────────────────────────────────────────────────
+# 19. CheckoutMandate — AP2-inspired mandate model (CTO #19)
+# ─────────────────────────────────────────────────────────────────
+
+MANDATE_STATUSES = ["VALID", "CONSUMED", "EXPIRED", "REVOKED"]
+
+
+class CheckoutMandate(Base):
+    __tablename__ = "checkout_mandates"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    merchant_id: Mapped[str] = mapped_column(String(36), ForeignKey("merchants.id"), nullable=False)
+    authorization_id: Mapped[str] = mapped_column(String(36), ForeignKey("authorizations.id"), nullable=False)
+    amount_limit_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="INR")
+    constraints_json: Mapped[dict] = mapped_column(FlexJSON, nullable=False, default=dict)
+    purpose: Mapped[str] = mapped_column(String(100), nullable=False, default="purchase")
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    nonce: Mapped[str] = mapped_column(String(64), nullable=False)
+    checkout_hash: Mapped[Optional[str]] = mapped_column(String(128))
+    signature: Mapped[Optional[str]] = mapped_column(String(256))
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="VALID")
+    consumed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("amount_limit_minor > 0", name="ck_mandate_amount_positive"),
+        CheckConstraint(
+            f"status IN ({', '.join(repr(s) for s in MANDATE_STATUSES)})",
+            name="ck_mandate_status"
+        ),
+    )
+
+
+# ─────────────────────────────────────────────────────────────────
+# 20. CheckoutSession — ACP checkout session (CTO #18)
+# ─────────────────────────────────────────────────────────────────
+
+SESSION_STATUSES = ["CREATED", "UPDATED", "GOVERNANCE_PENDING", "APPROVED", "COMPLETED", "CANCELLED", "EXPIRED"]
+
+
+class CheckoutSession(Base):
+    __tablename__ = "checkout_sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    journey_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("journeys.id"))
+    merchant_id: Mapped[str] = mapped_column(String(36), ForeignKey("merchants.id"), nullable=False)
+    mandate_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("checkout_mandates.id"))
+    variant_id: Mapped[str] = mapped_column(String(36), ForeignKey("variants.id"), nullable=False)
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    amount_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="INR")
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="CREATED")
+    idempotency_key: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (
+        CheckConstraint("quantity > 0", name="ck_session_quantity_positive"),
+        CheckConstraint("amount_minor > 0", name="ck_session_amount_positive"),
+        CheckConstraint(
+            f"status IN ({', '.join(repr(s) for s in SESSION_STATUSES)})",
+            name="ck_session_status"
+        ),
+    )

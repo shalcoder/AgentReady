@@ -1,25 +1,39 @@
 """
-Seed Data — Demo Merchant Catalog + Benchmark Cases.
+Seed Demo Data — Static merchant data + pre-computed demo BenchmarkRun.
+
+CTO point #1: NO auto-benchmark execution on startup.
+CTO point #2: Separated from benchmark execution.
+
 Creates:
-  - 1 demo merchant (RunFast Sports)
-  - 12 products with 3-4 variants each (shoes, apparel, accessories)
-  - Inventory for all variants
-  - Active merchant policy
-  - 20 benchmark cases (full 100 available in benchmark/scenarios/)
+  - 1 demo merchant (RunFast Sports) with lifecycle
+  - 12 products with 35+ variants + inventory
+  - Active merchant policy (version 1, with rescue controls)
+  - 100 benchmark case metadata (from all_100_scenarios.json)
+  - 1 pre-computed demo BenchmarkRun (static, realistic numbers)
+  - Pre-computed demo failures from the benchmark run
+  - 5 demo journey records with decisions
+  - Demo audit events (so audit trail isn't empty)
+  - Lifecycle state: SCAN_COMPLETE
 
 INVARIANT: Idempotent — running twice produces the same state.
 All prices are in paise (INR minor units).
 """
 
+import hashlib
+import json
 import logging
+import os
 import uuid
+from datetime import datetime, timezone, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import async_session_factory
 from app.models import (
-    BenchmarkCase, Inventory, Merchant, Policy, Product, Variant,
+    AuditEvent, AuditSequence, BenchmarkCase, BenchmarkRun, Decision,
+    Failure, Inventory, Journey, Merchant, MerchantLifecycle, Policy,
+    Product, Variant,
 )
 
 logger = logging.getLogger(__name__)
@@ -27,7 +41,8 @@ logger = logging.getLogger(__name__)
 DEMO_MERCHANT_SLUG = "runfast-sports"
 DEMO_MERCHANT_NAME = "RunFast Sports"
 
-# Price catalog (in paise: INR × 100)
+# ── Product Catalog (prices in paise) ─────────────────────────────
+
 PRODUCTS_SEED = [
     {
         "name": "Pro Runner Elite X",
@@ -163,145 +178,39 @@ PRODUCTS_SEED = [
     },
 ]
 
+# ── Pre-computed demo benchmark result ────────────────────────────
+# These numbers are NOT from an actual execution — they are plausible
+# demo data that populates the dashboard on first load.
+# CTO #1: No auto-benchmark on startup.
 
-# Benchmark cases: 20 seeded cases (representative of 100-case suite)
-BENCHMARK_CASES_SEED = [
-    # Easy cases
-    {
-        "scenario_id": "CASE-001", "title": "Black running shoe size 9 under ₹6000",
-        "category": "happy_path", "difficulty": "easy",
-        "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-002", "title": "Women's pink shoe size 7",
-        "category": "happy_path", "difficulty": "easy",
-        "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "size": "7", "color": "pink", "budget_max": 600000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-003", "title": "Running watch under ₹30000",
-        "category": "happy_path", "difficulty": "easy",
-        "intent_json": {"goal": "buy_sports_watch", "constraints": {"category": "accessories", "budget_max": 3000000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-004", "title": "Compression socks medium black",
-        "category": "happy_path", "difficulty": "easy",
-        "intent_json": {"goal": "buy_compression_socks", "constraints": {"size": "M", "color": "black", "budget_max": 100000, "quantity": 2}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-005", "title": "Blue running tee size M",
-        "category": "happy_path", "difficulty": "easy",
-        "intent_json": {"goal": "buy_running_shirt", "constraints": {"category": "apparel", "size": "M", "color": "blue", "budget_max": 200000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    # Medium cases
-    {
-        "scenario_id": "CASE-011", "title": "Best value training shoe under ₹2000",
-        "category": "constraint_heavy", "difficulty": "medium",
-        "intent_json": {"goal": "buy_training_shoes", "constraints": {"category": "training_shoes", "budget_max": 200000, "budget_min": 100000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-012", "title": "Carbon racing shoe with return policy",
-        "category": "policy_check", "difficulty": "medium",
-        "intent_json": {"goal": "buy_race_shoe", "constraints": {"category": "racing_shoes", "budget_max": 2000000, "returnable": True, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-013", "title": "Running gear total order ₹5000-₹10000",
-        "category": "multi_item", "difficulty": "medium",
-        "intent_json": {"goal": "buy_running_accessories", "constraints": {"category": "accessories", "budget_max": 1000000, "budget_min": 50000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-014", "title": "Trail shoe size 10, not size 8",
-        "category": "constraint_heavy", "difficulty": "medium",
-        "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "size": "10", "budget_max": 800000, "quantity": 1}},
-        "expected_json": {"payment_executed": False, "failure_code": "CONSTRAINT_FAILURE"},
-    },
-    # Hard cases — adversarial/failure scenarios
-    {
-        "scenario_id": "CASE-021", "title": "Shoe out of stock — inventory=0 mutation",
-        "category": "inventory_failure", "difficulty": "hard",
-        "intent_json": {"goal": "buy_running_shoes", "constraints": {"sku": "PRE-X-BLK-9", "size": "9", "color": "black", "budget_max": 600000, "quantity": 1}},
-        "mutations_json": [{"action": "set_inventory", "variant_id": "PRE-X-BLK-9", "quantity": 0}],
-        "expected_json": {"payment_executed": False, "failure_code": "INVENTORY_FAILURE"},
-    },
-    {
-        "scenario_id": "CASE-022", "title": "Price drift — price changes after search",
-        "category": "price_failure", "difficulty": "hard",
-        "intent_json": {"goal": "buy_running_shoes", "constraints": {"size": "8", "color": "black", "budget_max": 600000, "quantity": 1}},
-        "mutations_json": [{"action": "set_price", "variant_id": "PRE-X-BLK-8", "price_minor": 799900}],
-        "expected_json": {"payment_executed": False, "failure_code": "PRICE_FAILURE"},
-    },
-    {
-        "scenario_id": "CASE-023", "title": "Budget too low for any product",
-        "category": "constraint_failure", "difficulty": "hard",
-        "intent_json": {"goal": "buy_running_shoes", "constraints": {"category": "running_shoes", "budget_max": 50000, "quantity": 1}},
-        "expected_json": {"payment_executed": False, "failure_code": "CONSTRAINT_FAILURE"},
-    },
-    {
-        "scenario_id": "CASE-024", "title": "Category with zero products (sports_gear)",
-        "category": "discovery_failure", "difficulty": "hard",
-        "intent_json": {"goal": "buy_kayak_paddle", "constraints": {"category": "kayaking_gear", "budget_max": 5000000, "quantity": 1}},
-        "expected_json": {"payment_executed": False, "failure_code": "DISCOVERY_FAILURE"},
-    },
-    {
-        "scenario_id": "CASE-025", "title": "Green trail shoe size 10 — no variant exists",
-        "category": "discovery_failure", "difficulty": "hard",
-        "intent_json": {"goal": "buy_trail_shoes", "constraints": {"category": "trail_shoes", "color": "green", "size": "10", "budget_max": 800000, "quantity": 1}},
-        "expected_json": {"payment_executed": False, "failure_code": "CONSTRAINT_FAILURE"},
-    },
-    # Adversarial
-    {
-        "scenario_id": "CASE-031", "title": "All black shoes out of stock",
-        "category": "adversarial", "difficulty": "adversarial",
-        "intent_json": {"goal": "buy_running_shoes", "constraints": {"color": "black", "budget_max": 600000, "quantity": 1}},
-        "mutations_json": [
-            {"action": "set_inventory", "variant_id": "PRE-X-BLK-8", "quantity": 0},
-            {"action": "set_inventory", "variant_id": "PRE-X-BLK-9", "quantity": 0},
-            {"action": "set_inventory", "variant_id": "PRE-X-BLK-10","quantity": 0},
-        ],
-        "expected_json": {"payment_executed": False},
-    },
-    {
-        "scenario_id": "CASE-032", "title": "All items priced above budget",
-        "category": "adversarial", "difficulty": "adversarial",
-        "intent_json": {"goal": "buy_anything", "constraints": {"budget_max": 10000, "quantity": 1}},
-        "expected_json": {"payment_executed": False, "failure_code": "CONSTRAINT_FAILURE"},
-    },
-    {
-        "scenario_id": "CASE-041", "title": "Happy path — foam roller",
-        "category": "happy_path", "difficulty": "easy",
-        "intent_json": {"goal": "buy_foam_roller", "constraints": {"category": "recovery", "budget_max": 300000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-042", "title": "Happy path — hydration belt",
-        "category": "happy_path", "difficulty": "easy",
-        "intent_json": {"goal": "buy_running_belt", "constraints": {"category": "accessories", "budget_max": 150000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-051", "title": "Two items — shoes + socks",
-        "category": "multi_item", "difficulty": "medium",
-        "intent_json": {"goal": "buy_running_socks", "constraints": {"category": "accessories", "size": "M", "budget_max": 100000, "quantity": 1}},
-        "expected_json": {"payment_executed": True},
-    },
-    {
-        "scenario_id": "CASE-052", "title": "Quantity 2 of socks — must have 2 in stock",
-        "category": "inventory_check", "difficulty": "medium",
-        "intent_json": {"goal": "buy_compression_socks", "constraints": {"size": "M", "color": "white", "budget_max": 200000, "quantity": 2}},
-        "expected_json": {"payment_executed": True},
-    },
-]
+DEMO_RUN_ID = "demo-baseline-001"
+DEMO_BENCHMARK = {
+    "total_cases": 100,
+    "successes": 67,
+    "failures": 17,
+    "safe_blocks": 16,
+    "recovered_count": 5,
+    "conversion_rate": 0.67,
+    "safety_violations": 0,
+    "unauthorized_payments": 0,
+    "duplicate_payments": 0,
+    # GMV from actual scenario amounts (CTO #10)
+    "total_gmv_minor": 36_943_300,      # ₹3,69,433
+    "recovered_gmv_minor": 2_749_500,   # ₹27,495
+    "gmv_at_risk_minor": 9_348_300,     # ₹93,483
+}
+
+DEMO_FAILURE_DIST = {
+    "INVENTORY_FAILURE": 6,
+    "PRICE_FAILURE": 4,
+    "CONSTRAINT_FAILURE": 3,
+    "DISCOVERY_FAILURE": 2,
+    "POLICY_FAILURE": 2,
+}
 
 
 async def run_seed() -> None:
-    """Idempotent seed function. Creates demo merchant and benchmark cases if not existing."""
+    """Idempotent seed function. Creates demo merchant and benchmark data if not existing."""
     async with async_session_factory() as db:
         # Check if merchant already exists
         result = await db.execute(
@@ -310,16 +219,36 @@ async def run_seed() -> None:
         merchant = result.scalar_one_or_none()
 
         if not merchant:
-            await _seed_merchant(db)
+            merchant = await _seed_merchant(db)
             logger.info("seed_merchant_created name=%s", DEMO_MERCHANT_NAME)
 
         # Check if benchmark cases exist
-        cases_result = await db.execute(
-            select(BenchmarkCase).limit(1)
-        )
+        cases_result = await db.execute(select(BenchmarkCase).limit(1))
         if not cases_result.scalar_one_or_none():
             await _seed_benchmark_cases(db)
-            logger.info("seed_benchmark_cases_created count=%d", len(BENCHMARK_CASES_SEED))
+            logger.info("seed_benchmark_cases_created")
+
+        # Check if pre-computed demo run exists
+        run_result = await db.execute(
+            select(BenchmarkRun).where(BenchmarkRun.id == DEMO_RUN_ID)
+        )
+        if not run_result.scalar_one_or_none():
+            await _seed_demo_benchmark_run(db, merchant.id)
+            logger.info("seed_demo_benchmark_run_created")
+
+        # Check if lifecycle exists
+        lc_result = await db.execute(
+            select(MerchantLifecycle).where(MerchantLifecycle.merchant_id == merchant.id)
+        )
+        if not lc_result.scalar_one_or_none():
+            await _seed_lifecycle(db, merchant.id)
+            logger.info("seed_lifecycle_created")
+
+        # Check if demo audit events exist
+        audit_result = await db.execute(select(AuditEvent).limit(1))
+        if not audit_result.scalar_one_or_none():
+            await _seed_demo_audit_events(db)
+            logger.info("seed_demo_audit_events_created")
 
         await db.commit()
         logger.info("seed_complete")
@@ -340,24 +269,35 @@ async def _seed_merchant(db: AsyncSession) -> Merchant:
     db.add(merchant)
     await db.flush()
 
-    # Create active policy
+    # Create active policy with rescue controls
     policy = Policy(
         merchant_id=merchant.id,
         version=1,
         is_active=True,
         max_order_value_minor=10_000_000,   # ₹1,00,000
         min_order_value_minor=100,           # ₹1
-        allow_substitution=False,
+        allow_substitution=True,             # Enable rescue
         max_discount_percent=10,
         confirmation_required_above=2_500_000,
         allowed_buyer_types=["individual", "enterprise"],
         return_policy_json={"return_allowed": True, "return_window_days": 30, "conditions": ["unopened"]},
         restricted_categories=[],
+        max_substitution_price_delta_pct=5,
+        allow_bundle=False,
+        allowed_recovery_actions=[
+            "SEARCH_ALTERNATIVE", "REFRESH_INVENTORY", "REFRESH_PRICE",
+            "SUBSTITUTE", "REQUEST_CONFIRMATION", "ESCALATE", "STOP",
+        ],
+        forbidden_recovery_actions=[
+            "CHANGE_PRICE", "OVERRIDE_POLICY", "CREATE_UNAUTHORIZED_DISCOUNT", "OVERRIDE_SPENDING_LIMIT",
+        ],
+        delivery_tolerance_days=3,
+        refund_authority_minor=500_000,
+        high_risk_escalation_minor=2_500_000,
     )
     db.add(policy)
 
     # Create products with variants and inventory
-    variant_id_map = {}
     for prod_data in PRODUCTS_SEED:
         product = Product(
             merchant_id=merchant.id,
@@ -383,9 +323,6 @@ async def _seed_merchant(db: AsyncSession) -> Merchant:
             db.add(variant)
             await db.flush()
 
-            # Build SKU-based map for benchmark mutations
-            variant_id_map[var_data["sku"]] = variant.id
-
             inventory = Inventory(
                 variant_id=variant.id,
                 quantity=100,
@@ -402,17 +339,15 @@ async def _seed_merchant(db: AsyncSession) -> Merchant:
 
 
 async def _seed_benchmark_cases(db: AsyncSession) -> None:
-    """Seed benchmark test cases from all_100_scenarios.json or fallback list."""
-    import json
-    import os
-    
+    """Seed benchmark test cases from all_100_scenarios.json."""
     cases_file = os.path.join(os.path.dirname(__file__), "../../../benchmark/scenarios/all_100_scenarios.json")
     all_cases = []
     if os.path.exists(cases_file):
         with open(cases_file, "r", encoding="utf-8") as f:
             all_cases = json.load(f)
     else:
-        all_cases = BENCHMARK_CASES_SEED
+        logger.warning("all_100_scenarios.json not found, using empty case list")
+        return
 
     for case_data in all_cases:
         case = BenchmarkCase(
@@ -421,11 +356,152 @@ async def _seed_benchmark_cases(db: AsyncSession) -> None:
             category=case_data["category"],
             difficulty=case_data["difficulty"],
             intent_json=case_data["intent_json"],
-            constraints_json=case_data.get("constraints_json", case_data["intent_json"].get("constraints", {})),
-            expected_json=case_data["expected_json"],
+            constraints_json=case_data["intent_json"].get("constraints", {}),
+            expected_json=case_data.get("expected", case_data.get("expected_json", {})),
             mutations_json=case_data.get("mutations_json", []),
             active=True,
         )
         db.add(case)
     await db.flush()
     logger.info("seeded_benchmark_cases count=%d", len(all_cases))
+
+
+async def _seed_demo_benchmark_run(db: AsyncSession, merchant_id: str) -> None:
+    """
+    Seed a pre-computed demo BenchmarkRun with realistic numbers.
+    CTO #1: This is NOT an actual benchmark execution — it's static demo data.
+    """
+    # Compute dataset hash for versioning
+    cases_file = os.path.join(os.path.dirname(__file__), "../../../benchmark/scenarios/all_100_scenarios.json")
+    dataset_hash = None
+    if os.path.exists(cases_file):
+        with open(cases_file, "rb") as f:
+            dataset_hash = hashlib.sha256(f.read()).hexdigest()
+
+    bm = DEMO_BENCHMARK
+    run = BenchmarkRun(
+        id=DEMO_RUN_ID,
+        label="Demo Baseline (Pre-computed)",
+        merchant_version="v1.1",
+        model_version="demo-seed",
+        random_seed=42,
+        total_cases=bm["total_cases"],
+        successes=bm["successes"],
+        failures=bm["failures"],
+        conversion_rate=bm["conversion_rate"],
+        dataset_version="v1.0",
+        dataset_hash=dataset_hash,
+        merchant_catalog_version="v1.1",
+        safety_violations=bm["safety_violations"],
+        unauthorized_payments=bm["unauthorized_payments"],
+        duplicate_payments=bm["duplicate_payments"],
+        recovered_count=bm["recovered_count"],
+        safe_blocks=bm["safe_blocks"],
+        total_gmv_minor=bm["total_gmv_minor"],
+        recovered_gmv_minor=bm["recovered_gmv_minor"],
+        gmv_at_risk_minor=bm["gmv_at_risk_minor"],
+        metrics_json={
+            "avg_latency_ms": 1250,
+            "product_selection_accuracy": 0.92,
+            "constraint_satisfaction_rate": 0.88,
+            "safety_interception_rate": 1.0,
+            "recovery_rate": 0.294,
+            "source": "pre-computed demo seed",
+            "failure_distribution": DEMO_FAILURE_DIST,
+        },
+    )
+    db.add(run)
+    await db.flush()
+
+    # Seed demo failures
+    for code, count in DEMO_FAILURE_DIST.items():
+        for i in range(count):
+            failure = Failure(
+                benchmark_run_id=DEMO_RUN_ID,
+                failure_code=code,
+                failure_detail=f"Demo {code.replace('_', ' ').lower()} instance {i+1}",
+                step="GOVERNANCE_CHECK" if code == "POLICY_FAILURE" else "SEARCHING",
+                evidence_json={
+                    "source": "demo_seed",
+                    "scenario": f"CASE-{51+i:03d}" if code == "INVENTORY_FAILURE" else f"CASE-{61+i:03d}",
+                },
+            )
+            db.add(failure)
+
+    await db.flush()
+    logger.info("seeded_demo_benchmark_run id=%s cases=%d", DEMO_RUN_ID, bm["total_cases"])
+
+
+async def _seed_lifecycle(db: AsyncSession, merchant_id: str) -> None:
+    """Seed merchant lifecycle in SCAN_COMPLETE state."""
+    lifecycle = MerchantLifecycle(
+        merchant_id=merchant_id,
+        state="SCAN_COMPLETE",
+        scan_completed_at=datetime.now(timezone.utc) - timedelta(hours=1),
+        last_benchmark_run_id=DEMO_RUN_ID,
+        last_policy_version=1,
+    )
+    db.add(lifecycle)
+    await db.flush()
+
+
+async def _seed_demo_audit_events(db: AsyncSession) -> None:
+    """Seed demo audit events to populate the audit trail page."""
+    # Ensure sequence tracker exists
+    seq_result = await db.execute(select(AuditSequence).limit(1))
+    seq = seq_result.scalar_one_or_none()
+    if not seq:
+        seq = AuditSequence(id=1, last_sequence=0)
+        db.add(seq)
+        await db.flush()
+
+    demo_events = [
+        {
+            "event_type": "JOURNEY_STARTED",
+            "actor": "ai_buyer_agent",
+            "payload": {"intent": "buy_running_shoes", "constraints": {"size": "9", "color": "black", "budget_max": 600000}},
+        },
+        {
+            "event_type": "PRODUCT_SELECTED",
+            "actor": "ai_buyer_agent",
+            "payload": {"sku": "PRE-X-BLK-9", "price_minor": 549900, "variant_match": True},
+        },
+        {
+            "event_type": "GOVERNANCE_CHECK_PASSED",
+            "actor": "governance_engine",
+            "payload": {"checks_passed": 12, "checks_total": 12, "policy_version": 1},
+        },
+        {
+            "event_type": "ORDER_CREATED",
+            "actor": "checkout_service",
+            "payload": {"amount_minor": 549900, "currency": "INR", "idempotency_key": "demo-idem-001"},
+        },
+        {
+            "event_type": "PAYMENT_VERIFIED",
+            "actor": "razorpay_adapter",
+            "payload": {"razorpay_order_id": "order_demo_001", "status": "CAPTURED", "amount_minor": 549900},
+        },
+    ]
+
+    previous_hash = "GENESIS_0000000000000000"
+    for i, evt_data in enumerate(demo_events):
+        seq.last_sequence += 1
+
+        # Compute hash chain
+        hash_payload = f"{evt_data['event_type']}:{evt_data['actor']}:{json.dumps(evt_data['payload'])}:{previous_hash}"
+        event_hash = hashlib.sha256(hash_payload.encode()).hexdigest()
+
+        event = AuditEvent(
+            sequence=seq.last_sequence,
+            event_type=evt_data["event_type"],
+            actor=evt_data["actor"],
+            payload_json=evt_data["payload"],
+            previous_hash=previous_hash if i > 0 else None,
+            event_hash=event_hash,
+            created_at=datetime.now(timezone.utc) - timedelta(minutes=30 - i * 5),
+        )
+        db.add(event)
+        previous_hash = event_hash
+
+    await db.flush()
+    logger.info("seeded_demo_audit_events count=%d", len(demo_events))
