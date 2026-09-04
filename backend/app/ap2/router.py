@@ -75,6 +75,33 @@ class CheckoutReceipt(BaseModel):
     status: str = "ISSUED"
 
 
+def compute_canonical_checkout_hash(
+    mandate_id: str,
+    merchant_id: str,
+    amount_minor: int,
+    currency: str,
+    nonce: str,
+    constraints: dict,
+) -> str:
+    """
+    Computes canonical AP2 checkout hash per AP2 v0.2 checkout mandate specification.
+    Follows canonical JSON serialization (RFC 8785 / JCS principles):
+    - Keys sorted lexicographically
+    - No extraneous whitespace
+    - Strict types (integer amount_minor, uppercase currency)
+    """
+    canonical_payload = {
+        "amount_minor": amount_minor,
+        "constraints": {k: v for k, v in sorted(constraints.items()) if not k.startswith("_")},
+        "currency": currency.upper(),
+        "mandate_id": mandate_id,
+        "merchant_id": merchant_id,
+        "nonce": nonce,
+    }
+    canonical_bytes = json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical_bytes).hexdigest()
+
+
 class MandateResponse(BaseModel):
     mandate_id: str
     vct: str
@@ -92,6 +119,7 @@ class MandateResponse(BaseModel):
     expires_at: str
     consumed_at: str | None = None
     receipt: Optional[CheckoutReceipt] = None
+    adapter_profile: str = "AP2 v0.2-aligned experimental adapter"
 
 
 def _generate_receipt(m: CheckoutMandate) -> Optional[CheckoutReceipt]:
@@ -142,6 +170,7 @@ def _mandate_to_response(m: CheckoutMandate) -> MandateResponse:
         expires_at=m.expires_at.isoformat() if m.expires_at else "",
         consumed_at=m.consumed_at.isoformat() if m.consumed_at else None,
         receipt=receipt,
+        adapter_profile="AP2 v0.2-aligned experimental adapter",
     )
 
 
@@ -258,11 +287,17 @@ async def verify_mandate(
     if checkout_merchant != mandate.merchant_id:
         raise HTTPException(status_code=400, detail="MERCHANT_MISMATCH: Checkout merchant does not match mandate")
 
-    # Compute deterministic checkout hash
+    # Compute canonical AP2 checkout hash
     constraints = mandate.constraints_json or {}
     clean_constraints = {k: v for k, v in constraints.items() if not k.startswith("_")}
-    hash_payload = f"{mandate.id}:{checkout_merchant}:{checkout_amount}:{checkout_currency}:{mandate.nonce}:{json.dumps(clean_constraints, sort_keys=True)}"
-    computed_hash = hashlib.sha256(hash_payload.encode()).hexdigest()
+    computed_hash = compute_canonical_checkout_hash(
+        mandate_id=mandate.id,
+        merchant_id=checkout_merchant,
+        amount_minor=checkout_amount,
+        currency=checkout_currency,
+        nonce=mandate.nonce,
+        constraints=clean_constraints,
+    )
 
     # If hash already established and differs, reject with CHECKOUT_HASH_MISMATCH (tamper detection)
     if mandate.checkout_hash and mandate.checkout_hash != computed_hash:

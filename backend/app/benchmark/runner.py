@@ -30,10 +30,11 @@ from app.evaluation.failure import FailureAnalyst
 from app.governance.engine import GovernanceEngine, OrderProposal
 from app.models import (
     Authorization, BenchmarkCase, BenchmarkRun, Failure,
-    Inventory, Journey, Merchant, Variant,
+    Inventory, Journey, Merchant, Product, Variant,
 )
 from app.payment.gate import PaymentGate
 from app.payment.razorpay_adapter import RazorpayAdapter
+from app.rescue.relaxation import evaluate_stage1_hard_filter, get_hard_constraints
 
 logger = logging.getLogger(__name__)
 
@@ -196,6 +197,7 @@ async def run_benchmark_case_isolated(
     merchant_id: str,
     db: AsyncSession,
     variant_id_map: Optional[dict] = None,
+    enable_rescue: bool = False,
 ) -> BenchmarkCaseResult:
     """
     Run a single benchmark case in full isolation.
@@ -250,6 +252,72 @@ async def run_benchmark_case_isolated(
             journey_result.status not in ("FAILED", "REJECTED", "ABORTED")
         )
         actual_failure_code = journey_result.failure_code if journey_result else None
+
+        # Step 3b: If failed and enable_rescue is True, attempt bounded rescue within policy
+        allowed_recovery = (case.expected_json or {}).get("allowed_recovery", False)
+        if not actual_success and enable_rescue and allowed_recovery and constraints.quantity > 0:
+            hard = get_hard_constraints(constraints_data)
+            sub_query = (
+                select(Variant, Product, Inventory)
+                .join(Product, Variant.product_id == Product.id)
+                .join(Inventory, Inventory.variant_id == Variant.id)
+                .where(
+                    Product.merchant_id == merchant_id,
+                    Product.status == "active",
+                    Variant.status == "active",
+                )
+            )
+            sub_res = await db.execute(sub_query)
+            for cand_v, cand_p, cand_inv in sub_res.all():
+                stock = cand_inv.quantity - cand_inv.reserved
+                if stock < constraints.quantity:
+                    continue
+                hard_ok, _ = evaluate_stage1_hard_filter(
+                    candidate_attrs=cand_v.attributes_json or {},
+                    category=cand_p.category,
+                    price_minor=cand_v.price_minor,
+                    available_stock=stock,
+                    hard_constraints=hard,
+                )
+                if not hard_ok:
+                    continue
+
+                rec_total = cand_v.price_minor * constraints.quantity
+                if constraints.budget_max and rec_total > constraints.budget_max:
+                    continue
+
+                rec_proposal = OrderProposal(
+                    journey_id=journey_id,
+                    merchant_id=merchant_id,
+                    authorization_id=auth_id,
+                    variant_id=cand_v.id,
+                    quantity=constraints.quantity,
+                    unit_price_minor=cand_v.price_minor,
+                    total_amount_minor=rec_total,
+                    currency=cand_v.currency,
+                    buyer_type="individual",
+                    idempotency_key=f"rescue_{journey_id}_{cand_v.id}",
+                )
+                auth = await db.get(Authorization, auth_id)
+                await db.execute(
+                    update(Journey)
+                    .where(Journey.id == journey_id)
+                    .values(status="AWAITING_GOVERNANCE", rescue_attempts=1, recovered_from=actual_failure_code)
+                )
+                await db.flush()
+
+                gov_engine = GovernanceEngine(db)
+                gov_decision = await gov_engine.evaluate(rec_proposal, auth, merchant_id)
+                if gov_decision.decision == "ALLOW":
+                    actual_success = True
+                    actual_failure_code = None
+                    await db.execute(
+                        update(Journey)
+                        .where(Journey.id == journey_id)
+                        .values(result="RECOVERED", status="AWAITING_GOVERNANCE")
+                    )
+                    await db.commit()
+                    break
 
         # Step 4: Evaluate against expected
         expected = case.expected_json or {}
@@ -322,13 +390,14 @@ class BenchmarkRunner:
         agent_version: str = "v1.0",
         merchant_version: str = "v1",
         variant_id_map: Optional[dict] = None,
+        enable_rescue: bool = False,
     ) -> BenchmarkRun:
         """
         Execute all benchmark cases sequentially with state isolation.
         Sequential execution ensures 100% deterministic reproducibility.
         """
         logger.info(
-            "benchmark_run START cases=%d seed=%d label=%s", len(cases), random_seed, label
+            "benchmark_run START cases=%d seed=%d label=%s rescue=%s", len(cases), random_seed, label, enable_rescue
         )
 
         # Create run record
@@ -356,7 +425,7 @@ class BenchmarkRunner:
             )
             try:
                 result = await run_benchmark_case_isolated(
-                    case, self.merchant_id, self.db, variant_id_map
+                    case, self.merchant_id, self.db, variant_id_map, enable_rescue=enable_rescue
                 )
                 case_results.append(result)
 

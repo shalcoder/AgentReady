@@ -16,6 +16,7 @@ import hashlib
 import logging
 import uuid
 from datetime import datetime, timezone
+from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
@@ -35,8 +36,8 @@ router = APIRouter(prefix="/acp", tags=["acp"])
 class CreateSessionRequest(BaseModel):
     merchant_id: str
     variant_id: str
-    quantity: int = 1
-    amount_minor: int
+    quantity: int = Field(default=1, gt=0)
+    amount_minor: int = Field(..., gt=0)
     currency: str = "INR"
     journey_id: str | None = None
     mandate_id: str | None = None
@@ -45,12 +46,13 @@ class CreateSessionRequest(BaseModel):
 
 class UpdateSessionRequest(BaseModel):
     variant_id: str | None = None
-    quantity: int | None = None
-    amount_minor: int | None = None
+    quantity: Optional[int] = Field(default=None, gt=0)
+    amount_minor: Optional[int] = Field(default=None, gt=0)
 
 
 class SessionResponse(BaseModel):
     session_id: str
+    id: Optional[str] = None
     merchant_id: str
     variant_id: str
     quantity: int
@@ -64,19 +66,20 @@ class SessionResponse(BaseModel):
     adapter_profile: str = "ACP 2026-04-17 — Experimental Adapter"
 
 
-def _session_to_response(session: CheckoutSession) -> SessionResponse:
+def _session_to_response(s: CheckoutSession) -> SessionResponse:
     return SessionResponse(
-        session_id=session.id,
-        merchant_id=session.merchant_id,
-        variant_id=session.variant_id,
-        quantity=session.quantity,
-        amount_minor=session.amount_minor,
-        currency=session.currency,
-        status=session.status,
-        idempotency_key=session.idempotency_key,
-        created_at=session.created_at.isoformat() if session.created_at else "",
-        updated_at=session.updated_at.isoformat() if session.updated_at else "",
-        completed_at=session.completed_at.isoformat() if session.completed_at else None,
+        session_id=s.id,
+        id=s.id,
+        merchant_id=s.merchant_id,
+        variant_id=s.variant_id,
+        quantity=s.quantity,
+        amount_minor=s.amount_minor,
+        currency=s.currency,
+        status=s.status,
+        idempotency_key=s.idempotency_key,
+        created_at=s.created_at.isoformat() if s.created_at else "",
+        updated_at=s.updated_at.isoformat() if s.updated_at else "",
+        completed_at=s.completed_at.isoformat() if s.completed_at else None,
         adapter_profile="ACP 2026-04-17 — Experimental Adapter",
     )
 
@@ -105,7 +108,12 @@ async def create_session(
     existing_result = await db.execute(select(CheckoutSession).where(CheckoutSession.idempotency_key == key))
     existing = existing_result.scalar_one_or_none()
     if existing:
-        if existing.merchant_id != req.merchant_id or existing.variant_id != req.variant_id:
+        if (
+            existing.merchant_id != req.merchant_id
+            or existing.variant_id != req.variant_id
+            or existing.amount_minor != req.amount_minor
+            or existing.quantity != req.quantity
+        ):
             raise HTTPException(
                 status_code=409,
                 detail="IDEMPOTENCY_CONFLICT: Key already used with different session parameters",
@@ -128,6 +136,7 @@ async def create_session(
     await db.commit()
     await db.refresh(session)
 
+    response.status_code = 201
     logger.info("acp_session_created id=%s merchant=%s amount=%d key=%s", session.id, req.merchant_id, req.amount_minor, key)
     return _session_to_response(session)
 
@@ -145,13 +154,21 @@ async def get_session(
     return _session_to_response(session)
 
 
+# Official ACP protocol update endpoint is POST /checkout_sessions/{id}
+@router.post("/checkout_sessions/{session_id}", response_model=SessionResponse)
 @router.patch("/checkout_sessions/{session_id}", response_model=SessionResponse)
 async def update_session(
     session_id: str,
     req: UpdateSessionRequest,
+    response: Response,
     db: AsyncSession = Depends(get_db),
 ) -> SessionResponse:
-    """Update an existing ACP checkout session (only if CREATED or UPDATED)."""
+    """
+    Update an existing ACP checkout session.
+    Exposes POST /checkout_sessions/{id} as official protocol method,
+    while retaining PATCH as internal backward-compatible alias.
+    """
+    response.headers["X-ACP-Adapter-Version"] = "2026-04-17-experimental"
     result = await db.execute(select(CheckoutSession).where(CheckoutSession.id == session_id))
     session = result.scalar_one_or_none()
     if not session:
@@ -162,8 +179,12 @@ async def update_session(
     if req.variant_id is not None:
         session.variant_id = req.variant_id
     if req.quantity is not None:
+        if req.quantity <= 0:
+            raise HTTPException(status_code=422, detail="Quantity must be positive")
         session.quantity = req.quantity
     if req.amount_minor is not None:
+        if req.amount_minor <= 0:
+            raise HTTPException(status_code=422, detail="Amount must be positive")
         session.amount_minor = req.amount_minor
 
     session.status = "UPDATED"

@@ -197,6 +197,8 @@ from app.rescue.router import router as rescue_router
 from app.acp.router import router as acp_router
 from app.ap2.router import router as ap2_router
 
+from app.commerce.router import router as commerce_router
+
 app.include_router(merchant_router)
 app.include_router(journey_router)
 app.include_router(checkout_router)
@@ -206,11 +208,13 @@ app.include_router(buyer_router)
 app.include_router(rescue_router)
 app.include_router(acp_router)
 app.include_router(ap2_router)
+app.include_router(commerce_router)
 
 
 # ─── Capability Manifest (CTO #16) ───────────────────────────────
 
 @app.get("/.well-known/agentready", tags=["Discovery"])
+@app.get("/.well-known/agentready.json", tags=["Discovery"])
 async def agentready_manifest() -> dict:
     """
     Machine-readable capability manifest for AI systems to discover

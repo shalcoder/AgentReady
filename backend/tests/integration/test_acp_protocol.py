@@ -94,7 +94,7 @@ async def test_acp_session_lifecycle(setup_acp_variant):
                 "currency": "INR",
             },
         )
-        assert create_resp.status_code == 200
+        assert create_resp.status_code == 201
         session_id = create_resp.json()["session_id"]
 
         # Update

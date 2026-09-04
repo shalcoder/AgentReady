@@ -146,7 +146,7 @@ async def test_end_to_end_autonomous_commerce_proof():
                 "mandate_id": mandate_id,
             },
         )
-        assert acp_session.status_code == 200
+        assert acp_session.status_code == 201
         assert acp_session.json()["status"] == "CREATED"
 
         # 6. Verify Audit Ledger integrity

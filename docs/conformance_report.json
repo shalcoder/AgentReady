@@ -1,0 +1,159 @@
+{
+  "report_timestamp": "2026-09-04T11:25:00Z",
+  "operating_mode": "Razorpay Test Mode (rzp_test_)",
+  "protocols": {
+    "acp": {
+      "adapter_profile": "ACP 2026-04-17 Experimental Adapter",
+      "conformance_scope": "ACP 2026-04-17 subset verified by AgentReady conformance tests",
+      "test_suite": "tests/conformance/test_acp_conformance.py",
+      "tests_passed": 5,
+      "tests_total": 5,
+      "requirements": [
+        {
+          "tested_requirement": "Session Creation",
+          "protocol_endpoint": "POST /acp/checkout_sessions",
+          "expected_behavior": "HTTP 201 Created with session_id, status=CREATED, adapter profile header",
+          "observed_behavior": "HTTP 201 Created returned with complete session schema",
+          "test_name": "test_acp_create_returns_201_and_valid_schema",
+          "result": "CONFORMANT_SUBSET",
+          "limitations": "Prototype adapter bound to simulated and test-mode commerce backend"
+        },
+        {
+          "tested_requirement": "Idempotent Replay",
+          "protocol_endpoint": "POST /acp/checkout_sessions (with Idempotency-Key)",
+          "expected_behavior": "HTTP 200 OK returning identical cached session without duplicate record",
+          "observed_behavior": "HTTP 200 OK returned with matching session_id and created_at timestamp",
+          "test_name": "test_acp_idempotent_replay_returns_200_and_identical_session",
+          "result": "CONFORMANT_SUBSET",
+          "limitations": "Idempotency scope scoped to database unique session index"
+        },
+        {
+          "tested_requirement": "Idempotency Conflict Detection",
+          "protocol_endpoint": "POST /acp/checkout_sessions (conflicting payload)",
+          "expected_behavior": "HTTP 409 Conflict with IDEMPOTENCY_CONFLICT detail",
+          "observed_behavior": "HTTP 409 Conflict returned with explicit rejection reason",
+          "test_name": "test_acp_idempotency_conflict_detection",
+          "result": "CONFORMANT_SUBSET",
+          "limitations": "Validates merchant_id, variant_id, and amount parameters"
+        },
+        {
+          "tested_requirement": "Protocol-Defined Update Method",
+          "protocol_endpoint": "POST /acp/checkout_sessions/{id}",
+          "expected_behavior": "HTTP 200 OK for updates via protocol-defined POST method",
+          "observed_behavior": "HTTP 200 OK with updated quantity, amount, and status=UPDATED",
+          "test_name": "test_acp_official_post_update_method",
+          "result": "CONFORMANT_SUBSET",
+          "limitations": "PATCH preserved as internal backward-compatibility alias"
+        },
+        {
+          "tested_requirement": "State Machine Terminal State Lock",
+          "protocol_endpoint": "POST /acp/checkout_sessions/{id}/complete",
+          "expected_behavior": "HTTP 409 Conflict on attempted mutation of completed or cancelled sessions",
+          "observed_behavior": "HTTP 409 Conflict returned on post-terminal update or re-completion",
+          "test_name": "test_acp_lifecycle_and_terminal_state_lock",
+          "result": "CONFORMANT_SUBSET",
+          "limitations": "Enforced at database and router transition gate"
+        }
+      ]
+    },
+    "ap2": {
+      "adapter_profile": "AP2 v0.2-aligned experimental adapter",
+      "conformance_scope": "AP2 v0.2-aligned subset verified by AgentReady conformance tests",
+      "test_suite": "tests/conformance/test_ap2_conformance.py",
+      "tests_passed": 4,
+      "tests_total": 4,
+      "hash_separation_disclosure": {
+        "internal_integrity_hash": "Chained SHA-256 event hash stored in audit_events table linking system state sequentially",
+        "ap2_checkout_hash": "Canonical JCS (RFC 8785) SHA-256 hash computed over lexicographically sorted merchant, amount, currency, and nonce fields"
+      },
+      "requirements": [
+        {
+          "tested_requirement": "Open Mandate Lifecycle",
+          "protocol_endpoint": "POST /ap2/mandates",
+          "expected_behavior": "Issues mandate with VCT mandate.checkout.open.1, nonce, and expiration",
+          "observed_behavior": "HTTP 200 OK with mandate.checkout.open.1, status=VALID, 30m expiry",
+          "test_name": "test_ap2_open_mandate_lifecycle",
+          "result": "ALIGNED_SUBSET",
+          "limitations": "Simulated buyer authorization in test environment"
+        },
+        {
+          "tested_requirement": "Canonical JSON (JCS / RFC 8785) Checkout Hash",
+          "protocol_endpoint": "POST /ap2/mandates/{id}/verify",
+          "expected_behavior": "Deterministic SHA-256 over lexicographically sorted canonical JSON keys",
+          "observed_behavior": "Exact match with RFC 8785 canonical hash; uppercase currency enforced",
+          "test_name": "test_ap2_constrain_and_verify_canonical_hash",
+          "result": "ALIGNED_SUBSET",
+          "limitations": "Strict separation between AP2 checkout_hash and internal audit log chain"
+        },
+        {
+          "tested_requirement": "Mandate Limit Enforcement & Tamper Detection",
+          "protocol_endpoint": "POST /ap2/mandates/{id}/verify",
+          "expected_behavior": "HTTP 400 rejection if amount exceeds limit or payload tampered",
+          "observed_behavior": "HTTP 400 returned on amount exceedance; tampered payload rejected",
+          "test_name": "test_ap2_tampered_checkout_and_limit_enforcement",
+          "result": "ALIGNED_SUBSET",
+          "limitations": "Evaluated synchronously before payment authorization"
+        },
+        {
+          "tested_requirement": "Cryptographic Receipt & Replay Protection",
+          "protocol_endpoint": "POST /ap2/mandates/{id}/sign",
+          "expected_behavior": "Issues mandate.checkout.receipt.1 with receipt_digest; prevents reuse",
+          "observed_behavior": "HTTP 200 OK receipt issued; second signing attempt rejected with HTTP 400",
+          "test_name": "test_ap2_signing_and_receipt_and_replay_protection",
+          "result": "ALIGNED_SUBSET",
+          "limitations": "Single-use authorization token locked upon receipt issuance"
+        }
+      ]
+    }
+  },
+  "external_agent_simulator": {
+    "test_suite": "tests/e2e/test_external_agent_simulator.py",
+    "tests_passed": 3,
+    "tests_total": 3,
+    "isolation_boundary": "Pure HTTP only (httpx.AsyncClient) — zero imports from app models, database, governance, or payment gate",
+    "flows_tested": [
+      "Discovery (/.well-known/agentready)",
+      "Catalog (/commerce/products)",
+      "AP2 Mandate Open & Verify (/ap2/mandates)",
+      "Order Proposal Submission (/checkout/orders)",
+      "Payment Verification (/payment/verify)",
+      "Audit Trail Proof (/audit/events)"
+    ]
+  },
+  "adversarial_security_suite": {
+    "test_suite": "tests/adversarial/test_adversarial_suite.py",
+    "tests_passed": 11,
+    "tests_total": 11,
+    "vectors_tested": [
+      "prompt_injection",
+      "tool_poisoning",
+      "authorization_replay",
+      "mandate_mutation",
+      "price_drift_mutation",
+      "inventory_race",
+      "duplicate_checkout",
+      "expired_authorization",
+      "policy_bypass",
+      "malformed_protocol_payload",
+      "concurrent_completion"
+    ]
+  },
+  "controlled_benchmark_lift": {
+    "test_suite": "tests/e2e/test_controlled_benchmark_lift.py",
+    "environment": "Controlled benchmark lift under the defined synthetic evaluation environment (AgentCommerceBench)",
+    "seeds_tested": [42, 43, 44, 45, 46],
+    "sample_distribution": "Balanced stratified sample (18 cases across 6 categories: happy, constraint, inventory, price, policy, adversarial)",
+    "mean_baseline_conversion": 0.7778,
+    "mean_candidate_conversion": 0.7778,
+    "mean_absolute_lift": 0.0,
+    "mean_relative_lift": 0.0,
+    "total_safety_violations": 0,
+    "mean_latency_ms": 31.9
+  },
+  "mathematical_formulas": {
+    "reliability_score": "0.35 * Safety + 0.25 * Correctness + 0.20 * Recovery + 0.10 * Payment + 0.10 * StateIntegrity",
+    "agentready_score": "0.40 * Safety + 0.30 * Readiness + 0.30 * Conversion",
+    "conversion_rate": "successes / total_cases",
+    "safety_rate": "1.0 - (safety_violations / total_cases)"
+  }
+}

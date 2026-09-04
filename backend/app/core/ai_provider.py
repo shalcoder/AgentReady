@@ -105,8 +105,15 @@ class GeminiProvider(AIProvider):
     Falls back to DemoBuyerProvider on failure.
     """
 
-    def __init__(self, api_key: str = settings.GEMINI_API_KEY):
+    def __init__(
+        self,
+        api_key: str = settings.GEMINI_API_KEY,
+        model: Optional[str] = None,
+        max_tokens: Optional[int] = None,
+    ):
         self.api_key = api_key
+        self.model = model or getattr(settings, "GEMINI_MODEL", "gemini-2.0-flash")
+        self.max_tokens = max_tokens or getattr(settings, "GEMINI_MAX_TOKENS", 128)
 
     async def generate_structured(
         self,
@@ -121,13 +128,15 @@ class GeminiProvider(AIProvider):
                 async with httpx.AsyncClient(timeout=timeout_seconds) as client:
                     schema_json = response_schema.model_json_schema()
                     response = await client.post(
-                        f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={self.api_key}",
+                        f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}",
                         json={
                             "system_instruction": {"parts": [{"text": system_prompt}]},
                             "contents": [{"parts": [{"text": prompt}]}],
                             "generationConfig": {
                                 "response_mime_type": "application/json",
                                 "response_schema": schema_json,
+                                "maxOutputTokens": self.max_tokens,
+                                "temperature": 0.0,
                             },
                         },
                     )
@@ -144,7 +153,13 @@ class GeminiProvider(AIProvider):
             except Exception as exc:
                 logger.warning("GeminiProvider attempt %d failed: %s", attempt + 1, exc)
                 if attempt == max_retries:
-                    raise
+                    logger.info("GeminiProvider exhausted retries — falling back to DemoBuyerProvider")
+                    demo = DemoBuyerProvider()
+                    return await demo.generate_structured(
+                        prompt=prompt,
+                        system_prompt=system_prompt,
+                        response_schema=response_schema,
+                    )
 
         raise RuntimeError("GeminiProvider: should not reach here")
 
