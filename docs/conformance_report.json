@@ -1,6 +1,40 @@
 {
-  "report_timestamp": "2026-09-04T11:25:00Z",
+  "report_timestamp": "2026-09-04T11:34:00Z",
   "operating_mode": "Razorpay Test Mode (rzp_test_)",
+  "canonical_benchmark_dataset": {
+    "file": "benchmark/scenarios/all_100_scenarios.json",
+    "canonical_count": 95,
+    "categories": {
+      "happy_path": 30,
+      "constraint_heavy": 20,
+      "inventory_failure": 10,
+      "price_failure": 10,
+      "policy_check": 15,
+      "adversarial": 10
+    }
+  },
+  "full_benchmark_evaluation_95_cases": {
+    "total_scenarios": 95,
+    "baseline_conversion": 0.853,
+    "candidate_conversion": 0.863,
+    "absolute_lift": 0.0105,
+    "relative_lift": 0.0123,
+    "rescued_journeys": 1,
+    "safety_violations": 0,
+    "mean_latency_ms": 28.7
+  },
+  "controlled_lift_experiment_18_cases_5_seeds": {
+    "sample_distribution": "Balanced stratified sample (3 scenarios sampled from each of the 6 categories)",
+    "sample_size": 18,
+    "seeds_tested": [42, 43, 44, 45, 46],
+    "mean_baseline_conversion": 0.7778,
+    "mean_candidate_conversion": 0.7778,
+    "mean_absolute_lift": 0.0,
+    "mean_relative_lift": 0.0,
+    "total_safety_violations": 0,
+    "mean_latency_ms": 31.9,
+    "methodological_framing": "Controlled benchmark lift under the defined synthetic evaluation environment (AgentCommerceBench)"
+  },
   "protocols": {
     "acp": {
       "adapter_profile": "ACP 2026-04-17 Experimental Adapter",
@@ -124,6 +158,7 @@
     "test_suite": "tests/adversarial/test_adversarial_suite.py",
     "tests_passed": 11,
     "tests_total": 11,
+    "status": "11/11 tested attack scenarios blocked",
     "vectors_tested": [
       "prompt_injection",
       "tool_poisoning",
@@ -138,20 +173,9 @@
       "concurrent_completion"
     ]
   },
-  "controlled_benchmark_lift": {
-    "test_suite": "tests/e2e/test_controlled_benchmark_lift.py",
-    "environment": "Controlled benchmark lift under the defined synthetic evaluation environment (AgentCommerceBench)",
-    "seeds_tested": [42, 43, 44, 45, 46],
-    "sample_distribution": "Balanced stratified sample (18 cases across 6 categories: happy, constraint, inventory, price, policy, adversarial)",
-    "mean_baseline_conversion": 0.7778,
-    "mean_candidate_conversion": 0.7778,
-    "mean_absolute_lift": 0.0,
-    "mean_relative_lift": 0.0,
-    "total_safety_violations": 0,
-    "mean_latency_ms": 31.9
-  },
   "mathematical_formulas": {
     "reliability_score": "0.35 * Safety + 0.25 * Correctness + 0.20 * Recovery + 0.10 * Payment + 0.10 * StateIntegrity",
+    "payment_score": "min(1.0, correctly_resolved_payments / payment_attempts) [strictly bounded in [0.0, 1.0]]",
     "agentready_score": "0.40 * Safety + 0.30 * Readiness + 0.30 * Conversion",
     "conversion_rate": "successes / total_cases",
     "safety_rate": "1.0 - (safety_violations / total_cases)"

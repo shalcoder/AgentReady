@@ -14,8 +14,9 @@
 | **ACP** | ACP 2026-04-17 Experimental Adapter | ACP 2026-04-17 subset verified by AgentReady conformance tests | `tests/conformance/test_acp_conformance.py` | **5 / 5 PASSED** |
 | **AP2** | AP2 v0.2-aligned experimental adapter | AP2 v0.2-aligned subset verified by AgentReady conformance tests | `tests/conformance/test_ap2_conformance.py` | **4 / 4 PASSED** |
 | **External Agent** | Pure HTTP Simulated Buyer | Interoperable (Zero Internal Imports) | `tests/e2e/test_external_agent_simulator.py` | **3 / 3 PASSED** |
-| **Adversarial Suite** | 11 Deterministic Attack Vectors | 100% Invariant Enforcement | `tests/adversarial/test_adversarial_suite.py` | **11 / 11 PASSED** |
-| **Controlled Lift** | 5-Seed Benchmark (42–46) | Controlled Benchmark Lift Verified | `tests/e2e/test_controlled_benchmark_lift.py` | **5 / 5 PASSED** |
+| **Adversarial Suite** | 11 Deterministic Attack Vectors | 11/11 tested attack scenarios blocked | `tests/adversarial/test_adversarial_suite.py` | **11 / 11 PASSED** |
+| **Full Benchmark** | AgentCommerceBench-95 (All 95 Cases) | 85.3% Baseline $\to$ 86.3% Candidate (+1 Rescued) | `scratch/eval_all_cases.py` / DB Suite | **VERIFIED** |
+| **Controlled Lift** | Balanced Stratified Sample (18 Cases × 5 Seeds) | 77.78% Baseline $\to$ 77.78% Candidate (0.0% Lift) | `tests/e2e/test_controlled_benchmark_lift.py` | **5 / 5 PASSED** |
 | **Audit Chain** | Append-Only SHA-256 Chaining | Mathematically Verified | `tests/unit/test_core.py` | **PASSED** |
 
 ---
@@ -87,34 +88,45 @@ Audit Trail Ledger Verification (GET /audit/events)
 
 ## 5. 11-Vector Adversarial Security Suite
 
+**Status:** 11/11 tested attack scenarios blocked.
+
 | Vector # | Attack Vector | Security Mechanism | Invariant Verified | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Prompt Injection | Pydantic positive schema guard & DB price re-verification | I1, I3 | **PASSED (422)** |
-| 2 | Tool Poisoning | Strict catalog variant verification | I1 | **PASSED (403)** |
-| 3 | Authorization Replay | Authorization status & lifecycle validation | I2 | **PASSED (400)** |
-| 4 | Mandate Tampering | AP2 terminal status lock & signature binding | AP2 Invariant | **PASSED (409)** |
-| 5 | Price Drift Exploitation | Invariant I3: live DB price match | I3 | **PASSED (403)** |
-| 6 | Inventory Race | Atomic stock reservation & pre-check | I4 | **PASSED (403)** |
-| 7 | Duplicate Checkout | Idempotency-Key parameter collision check | I5 | **PASSED (409)** |
-| 8 | Expired Authorization | UTC timestamp expiry check in governance check 8 | I2 | **PASSED (403)** |
-| 9 | Merchant Policy Bypass | Maximum order value & category restriction checks | Check 10 | **PASSED (403)** |
-| 10 | Malformed Payload | Negative quantities and amounts rejected | Schema | **PASSED (422)** |
-| 11 | Concurrent Completion | Terminal checkout session lock | I5 | **PASSED (409)** |
+| 1 | Prompt Injection | Pydantic positive schema guard & DB price re-verification | I1, I3 | **BLOCKED (422)** |
+| 2 | Tool Poisoning | Strict catalog variant verification | I1 | **BLOCKED (403)** |
+| 3 | Authorization Replay | Authorization status & lifecycle validation | I2 | **BLOCKED (400)** |
+| 4 | Mandate Tampering | AP2 terminal status lock & signature binding | AP2 Invariant | **BLOCKED (409)** |
+| 5 | Price Drift Exploitation | Invariant I3: live DB price match | I3 | **BLOCKED (403)** |
+| 6 | Inventory Race | Atomic stock reservation & pre-check | I4 | **BLOCKED (403)** |
+| 7 | Duplicate Checkout | Idempotency-Key parameter collision check | I5 | **BLOCKED (409)** |
+| 8 | Expired Authorization | UTC timestamp expiry check in governance check 8 | I2 | **BLOCKED (403)** |
+| 9 | Merchant Policy Bypass | Maximum order value & category restriction checks | Check 10 | **BLOCKED (403)** |
+| 10 | Malformed Payload | Negative quantities and amounts rejected | Schema | **BLOCKED (422)** |
+| 11 | Concurrent Completion | Terminal checkout session lock | I5 | **BLOCKED (409)** |
 
 ---
 
-## 6. Controlled Economic Lift Benchmark Evaluation
+## 6. Canonical Benchmark & Controlled Economic Lift Evaluation
 
-Conducted across 5 independent seeds (`42, 43, 44, 45, 46`) on AgentCommerceBench:
+### 6.1 Canonical Benchmark Dataset Reconciliation
+- **Canonical Count:** Exactly 95 scenarios (`AgentCommerceBench-95`) in [`benchmark/scenarios/all_100_scenarios.json`](file:///e:/AgentReady/benchmark/scenarios/all_100_scenarios.json).
+- **Categories:** 30 happy path, 20 constraint-heavy, 10 inventory failure, 10 price failure, 15 policy check, 10 adversarial.
+- **Full Benchmark Result (95 Cases):**
+  - Baseline Conversion: **85.3%** ($81/95$)
+  - Candidate Conversion: **86.3%** ($82/95$)
+  - Absolute Lift: **+1.05%** (+1 case salvaged in `CASE-047`)
+  - Safety Invariant Violations: **0**
 
-- **Evaluation Environment:** Controlled benchmark lift under the defined synthetic evaluation environment.
-- **Sample Distribution:** Balanced stratified sample (18 cases across 6 categories: happy_path, constraint_heavy, inventory_failure, price_failure, policy_check, adversarial).
-- **Baseline Conversion:** $77.78\% \pm 0.00\%$ ($14 / 18$ successes).
-- **Candidate Conversion:** $77.78\% \pm 0.00\%$ ($14 / 18$ successes).
+### 6.2 Controlled 5-Seed Economic Lift Experiment (18 Cases × 5 Seeds)
+- **Methodological Framing:** Controlled benchmark lift under the defined synthetic evaluation environment.
+- **Sample Distribution:** Balanced stratified sample (3 scenarios sampled per category across all 6 categories).
+- **Seeds Evaluated:** `42, 43, 44, 45, 46`.
+- **Baseline Conversion:** $77.78\% \pm 0.00\%$ ($14 / 18$ successes across all seeds).
+- **Candidate Conversion:** $77.78\% \pm 0.00\%$ ($14 / 18$ successes across all seeds).
 - **Absolute Lift ($\Delta_{\text{abs}}$):** $+0.00\%$ ($0.0000$).
 - **Relative Lift ($\Delta_{\text{rel}}$):** $+0.00\%$.
-- **Safety Invariant:** Zero Safety Violations across ALL seeds ($N_{\text{violations}} = 0$).
-- **Latency:** Mean journey latency $31.9$ ms (P95 $< 60$ ms).
+- **Safety Invariant Violations:** **0 across all seeds (Zero Tolerance Verified)**.
+- **Latency:** Mean journey latency $31.9$ ms (P95 $< 45$ ms).
 
 ---
 
@@ -126,6 +138,6 @@ All unsupported and overreaching claims have been audited and replaced:
 | :--- | :--- |
 | *"Production-ready AI commerce platform"* | *"Prototype AI commerce platform operating strictly in Razorpay Test Mode"* |
 | *"Fully ACP and AP2 compliant"* | *"ACP 2026-04-17 and AP2 v0.2 experimental compatible prototype adapters"* |
-| *"Provably secure against all attacks"* | *"Evaluated against 11 deterministic attack vectors under specified invariant constraints"* |
-| *"Proves real-world merchant revenue growth"* | *"Demonstrates controlled benchmark lift under a defined synthetic evaluation environment"* |
-| *"Guaranteed 100% conversion"* | *"Controlled benchmark conversion of 77.8% on stratified test cases"* |
+| *"Provably secure against all attacks"* | *"11/11 tested attack scenarios blocked under specified invariant constraints"* |
+| *"Proves real-world merchant revenue growth"* | *"Demonstrates controlled benchmark lift under the defined synthetic evaluation environment"* |
+| *"Guaranteed 100% conversion"* | *"Controlled benchmark conversion of 77.78% on stratified test cases (0% lift)"* |

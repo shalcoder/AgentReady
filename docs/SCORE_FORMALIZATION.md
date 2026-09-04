@@ -62,10 +62,14 @@ $$R = \begin{cases}
 - **Weight Rationale (20%):** In agentic commerce, dropped journeys mean lost merchant GMV. Bounded recovery salvaged conversion within merchant tolerance.
 
 #### D. Payment Execution Dimension ($P \in [0.0, 1.0]$) — Weight: $0.10$
-Measures idempotency enforcement, gate execution, and payment status resolution.
+Measures idempotency enforcement, gate execution, and payment status resolution without double-counting.
 
-$$P = \frac{N_{\text{idempotent\_successes}} + N_{\text{correctly\_resolved\_payments}}}{N_{\text{payment\_attempts}}}$$
+$$P = \begin{cases} 
+\min\left(1.0, \frac{N_{\text{correctly\_resolved\_payments}}}{N_{\text{payment\_attempts}}}\right) & \text{if } N_{\text{payment\_attempts}} > 0 \\
+1.0 & \text{if } N_{\text{payment\_attempts}} = 0 
+\end{cases}$$
 
+- **Strict Bounding Invariant:** $P$ is strictly bounded in $[0.0, 1.0]$ and cannot exceed $1.0$ under any edge case.
 - **Weight Rationale (10%):** Robustness against network timeouts (Invariant I6: `PAYMENT_UNKNOWN`), duplicate charges (Invariant I5), and signature verification.
 
 #### E. State & Audit Integrity Dimension ($I \in [0.0, 1.0]$) — Weight: $0.10$
