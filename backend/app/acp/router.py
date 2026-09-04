@@ -17,7 +17,7 @@ import logging
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -40,6 +40,7 @@ class CreateSessionRequest(BaseModel):
     currency: str = "INR"
     journey_id: str | None = None
     mandate_id: str | None = None
+    idempotency_key: str | None = None
 
 
 class UpdateSessionRequest(BaseModel):
@@ -60,6 +61,7 @@ class SessionResponse(BaseModel):
     created_at: str
     updated_at: str
     completed_at: str | None = None
+    adapter_profile: str = "ACP 2026-04-17 — Experimental Adapter"
 
 
 def _session_to_response(session: CheckoutSession) -> SessionResponse:
@@ -75,6 +77,7 @@ def _session_to_response(session: CheckoutSession) -> SessionResponse:
         created_at=session.created_at.isoformat() if session.created_at else "",
         updated_at=session.updated_at.isoformat() if session.updated_at else "",
         completed_at=session.completed_at.isoformat() if session.completed_at else None,
+        adapter_profile="ACP 2026-04-17 — Experimental Adapter",
     )
 
 
@@ -83,12 +86,32 @@ def _session_to_response(session: CheckoutSession) -> SessionResponse:
 @router.post("/checkout_sessions", response_model=SessionResponse)
 async def create_session(
     req: CreateSessionRequest,
+    response: Response,
+    idempotency_header: str | None = Header(None, alias="Idempotency-Key"),
     db: AsyncSession = Depends(get_db),
 ) -> SessionResponse:
-    """Create a new ACP checkout session."""
-    idempotency_key = hashlib.sha256(
-        f"acp:{req.merchant_id}:{req.variant_id}:{req.quantity}:{uuid.uuid4()}".encode()
-    ).hexdigest()[:32]
+    """
+    Create a new ACP checkout session (ACP 2026-04-17 — Experimental Adapter).
+    Enforces strict idempotency on Idempotency-Key.
+    """
+    response.headers["X-ACP-Adapter-Version"] = "2026-04-17-experimental"
+    key = idempotency_header or req.idempotency_key
+    if not key:
+        key = hashlib.sha256(
+            f"acp:{req.merchant_id}:{req.variant_id}:{req.quantity}:{uuid.uuid4()}".encode()
+        ).hexdigest()[:32]
+
+    # Check for existing session by idempotency key
+    existing_result = await db.execute(select(CheckoutSession).where(CheckoutSession.idempotency_key == key))
+    existing = existing_result.scalar_one_or_none()
+    if existing:
+        if existing.merchant_id != req.merchant_id or existing.variant_id != req.variant_id:
+            raise HTTPException(
+                status_code=409,
+                detail="IDEMPOTENCY_CONFLICT: Key already used with different session parameters",
+            )
+        logger.info("acp_session_idempotent_replay id=%s key=%s", existing.id, key)
+        return _session_to_response(existing)
 
     session = CheckoutSession(
         merchant_id=req.merchant_id,
@@ -99,13 +122,13 @@ async def create_session(
         journey_id=req.journey_id,
         mandate_id=req.mandate_id,
         status="CREATED",
-        idempotency_key=idempotency_key,
+        idempotency_key=key,
     )
     db.add(session)
     await db.commit()
     await db.refresh(session)
 
-    logger.info("acp_session_created id=%s merchant=%s amount=%d", session.id, req.merchant_id, req.amount_minor)
+    logger.info("acp_session_created id=%s merchant=%s amount=%d key=%s", session.id, req.merchant_id, req.amount_minor, key)
     return _session_to_response(session)
 
 

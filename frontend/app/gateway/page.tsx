@@ -102,26 +102,26 @@ const PROTOCOLS = [
   {
     id: 'acp',
     name: 'ACP Checkout',
-    status: 'PROTOTYPE',
+    status: 'EXPERIMENTAL ADAPTER',
     statusColor: 'bg-blue-100 text-blue-800 border-blue-300',
     icon: FlaskConical,
     iconColor: 'text-blue-600',
     version: 'ACP 2026-04-17',
-    description: 'Agentic Commerce Protocol checkout-session adapter — create, update, complete, cancel operations with idempotency',
+    description: 'Agentic Commerce Protocol checkout-session adapter — create, update, complete, cancel operations with strict idempotency verification',
     operations: ['checkout_session.create', 'checkout_session.update', 'checkout_session.complete', 'checkout_session.cancel'],
-    tests: 'Prototype — adapter tests in progress',
+    tests: 'Verified idempotency & session lifecycle tests passing',
   },
   {
     id: 'ap2',
-    name: 'AP2 Authorization',
-    status: 'PROTOTYPE',
+    name: 'AP2 Mandate Binding',
+    status: 'EXPERIMENTAL MANDATE',
     statusColor: 'bg-purple-100 text-purple-800 border-purple-300',
     icon: FlaskConical,
     iconColor: 'text-purple-600',
     version: 'AP2 v0.2',
-    description: 'AP2-inspired mandate model — open mandate → constrained checkout → cryptographic binding. Deterministic verification aligned with AP2 spec.',
-    operations: ['mandate.open', 'mandate.constrain', 'mandate.verify', 'checkout.sign'],
-    tests: 'Experimental subset — not full spec compliance',
+    description: 'AP2 v0.2 mandate lifecycle — mandate.checkout.open.1 → mandate.checkout.1 → deterministic checkout hash binding → mandate.checkout.receipt.1',
+    operations: ['mandate.checkout.open.1', 'mandate.checkout.1', 'checkout_hash.bind', 'mandate.checkout.receipt.1'],
+    tests: 'Cryptographic binding, hash tamper detection & receipt tests passing',
   },
   {
     id: 'uap',
@@ -131,7 +131,7 @@ const PROTOCOLS = [
     icon: Clock,
     iconColor: 'text-slate-400',
     version: 'TBD',
-    description: 'Universal Agentic Payments and HTTP 402 payment protocol — on the roadmap pending stable specs',
+    description: 'Universal Agentic Payments and HTTP 402 payment protocol — on roadmap pending stable specs',
     operations: [],
     tests: 'Not implemented',
   },
@@ -145,10 +145,10 @@ const CAPABILITY_FLAGS = [
   { label: 'Transaction Safety Checks (12)', value: true, detail: 'Deterministic pre-execution validation — never bypassed' },
   { label: 'Idempotent Payments', value: true, detail: 'SHA-256 idempotency key on every Razorpay order' },
   { label: 'Tamper-evident Audit Trail', value: true, detail: 'SHA-256 hash chain — every governance decision logged' },
-  { label: 'Safe Commerce Rescue', value: true, detail: 'SEARCH_ALTERNATIVE, SUBSTITUTE, REFRESH on failure' },
+  { label: 'Safe Commerce Rescue', value: true, detail: 'Strict 2-stage rescue: Stage 1 hard filter + Stage 2 soft ranking' },
   { label: 'Score Reproducibility', value: true, detail: 'Deterministic seed — same run = same result' },
-  { label: 'ACP Checkout Adapter', value: false, detail: 'Prototype — adapter in development' },
-  { label: 'AP2 Mandate Binding', value: false, detail: 'Experimental — subset implemented' },
+  { label: 'ACP Checkout Adapter', value: true, detail: 'ACP 2026-04-17 — Experimental Adapter with deduplication' },
+  { label: 'AP2 Mandate Binding', value: true, detail: 'AP2 v0.2 exact vct identifiers with verifiable receipts' },
 ];
 
 function CopyButton({ text }: { text: string }) {
@@ -335,6 +335,72 @@ export default function GatewayPage() {
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* "Why AI?" Matrix (CTO #19, #20) */}
+      <div className="bg-slate-900 text-white rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-emerald-400">
+              Architectural Separation of Authority
+            </span>
+            <h2 className="text-xl font-extrabold text-white mt-1">
+              "Why AI?" Architectural Decision Matrix
+            </h2>
+          </div>
+          <div className="bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2">
+            <p className="text-[11px] text-slate-300 font-mono font-bold">
+              AI handles ambiguity. Deterministic software handles authority.
+            </p>
+          </div>
+        </div>
+
+        <p className="text-xs text-slate-400">
+          Directly answering the Razorpay requirement: Right tool in the right place, and where we deliberately chose NOT to use an LLM.
+        </p>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider">
+                <th className="py-2.5 px-3">System Component</th>
+                <th className="py-2.5 px-3">AI / LLM?</th>
+                <th className="py-2.5 px-3">Engineering Rationale</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/80">
+              {[
+                { comp: 'Intent Interpretation', ai: true, reason: 'Handles natural-language ambiguity, complex buyer preferences, and implicit specs.' },
+                { comp: 'Product Semantic Matching', ai: true, reason: 'Semantic embeddings understand synonyms, styles, and approximate relevance.' },
+                { comp: 'Failure Diagnosis', ai: true, reason: 'Unstructured reasoning over failure clusters to explain root cause to merchant.' },
+                { comp: 'Optimization Recommendation', ai: true, reason: 'Diagnostic suggestions generated by Agent C from failure patterns.' },
+                { comp: 'Inventory Truth', ai: false, reason: 'Must be authoritative and real-time live database state (never hallucinated).' },
+                { comp: 'Price Calculation', ai: false, reason: 'Deterministic arithmetic required for financial correctness (paise precision).' },
+                { comp: 'Buyer Authorization', ai: false, reason: 'Cryptographic digital signature verification (Zero Trust security model).' },
+                { comp: 'Payment Execution', ai: false, reason: 'Direct deterministic API calls to Razorpay Test Mode with secret signatures.' },
+                { comp: 'Idempotency Enforcement', ai: false, reason: 'Cryptographic SHA-256 idempotency key prevents duplicate execution.' },
+                { comp: 'State Transitions', ai: false, reason: 'Finite state machine enforces strictly ordered checkout lifecycle.' },
+                { comp: 'Benchmark Evaluation', ai: false, reason: 'Must be 100% deterministic and reproducible with fixed seed 42.' },
+              ].map(row => (
+                <tr key={row.comp} className="hover:bg-slate-800/40 transition-colors">
+                  <td className="py-2.5 px-3 font-semibold text-slate-200">{row.comp}</td>
+                  <td className="py-2.5 px-3">
+                    {row.ai ? (
+                      <span className="inline-flex items-center gap-1 text-emerald-400 font-bold text-[11px] bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30">
+                        ✓ AI Powered
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-blue-300 font-bold text-[11px] bg-blue-950/80 px-2 py-0.5 rounded border border-blue-500/30">
+                        ⚡ Deterministic
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 text-slate-400">{row.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 

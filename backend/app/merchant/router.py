@@ -520,3 +520,19 @@ async def get_lifecycle(
         "last_policy_version": lc.last_policy_version,
     }
 
+
+# ─── Demo Reset Endpoint (CTO #23) ────────────────────────────────
+
+@router.post("/demo/reset")
+async def reset_demo(
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Reset demo workspace to pristine baseline state (CTO #23).
+    Restores clean reference dataset, clears ephemeral test data,
+    and resets inventory and policies.
+    """
+    from app.scripts.seed import reset_demo_workspace
+    result = await reset_demo_workspace(db)
+    return result
+

@@ -579,3 +579,15 @@ export async function openMandate(data: {
   if (!res.ok) throw new Error('Failed to open mandate');
   return res.json();
 }
+
+// ─── Demo Reset (CTO #23) ────────────────────────────────────────
+
+export async function resetDemoWorkspace(): Promise<{ status: string; message: string; reset_at: string }> {
+  const res = await fetch(`${API_BASE}/api/v1/demo/reset`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  if (!res.ok) throw new Error('Failed to reset demo workspace');
+  return res.json();
+}
+

@@ -83,6 +83,84 @@ def get_relaxable_constraints(constraints: dict) -> dict:
     return soft
 
 
+def evaluate_stage1_hard_filter(
+    candidate_attrs: dict,
+    category: str,
+    price_minor: int,
+    available_stock: int,
+    hard_constraints: dict,
+    product_delivery_days: int | None = None,
+    product_returnable: bool | None = None,
+) -> tuple[bool, str | None]:
+    """
+    Stage 1 — Hard Filter (CTO #3).
+    A candidate failing ANY immutable constraint is removed before scoring.
+    
+    Hard constraints checked:
+    - budget_max (price_minor <= budget_max)
+    - budget_min (price_minor >= budget_min)
+    - size (exact match)
+    - quantity (available_stock >= quantity)
+    - category (exact match)
+    - gender (exact match or unisex)
+    - returnable (if true required, candidate must be returnable)
+    - delivery_max_days (delivery days <= max required)
+
+    Returns:
+        (True, None) if all hard constraints are satisfied.
+        (False, failure_reason) if any immutable constraint is violated.
+    """
+    # 1. Budget Cap check (immutable)
+    if "budget_max" in hard_constraints:
+        budget_max = hard_constraints["budget_max"]
+        if price_minor > budget_max:
+            return False, f"Price ₹{price_minor / 100:.2f} exceeds budget cap ₹{budget_max / 100:.2f}"
+
+    if "budget_min" in hard_constraints:
+        budget_min = hard_constraints["budget_min"]
+        if price_minor < budget_min:
+            return False, f"Price ₹{price_minor / 100:.2f} below minimum budget ₹{budget_min / 100:.2f}"
+
+    # 2. Size check (immutable)
+    if "size" in hard_constraints:
+        required_size = str(hard_constraints["size"])
+        cand_size = str(candidate_attrs.get("size", ""))
+        if cand_size != required_size:
+            return False, f"Size '{cand_size}' does not match immutable size requirement '{required_size}'"
+
+    # 3. Category check (immutable)
+    if "category" in hard_constraints:
+        required_cat = hard_constraints["category"].lower()
+        if category.lower() != required_cat:
+            return False, f"Category '{category}' does not match immutable category '{required_cat}'"
+
+    # 4. Inventory availability check (immutable)
+    required_qty = hard_constraints.get("quantity", 1)
+    if available_stock < required_qty:
+        return False, f"Insufficient inventory: {available_stock} available, {required_qty} required"
+
+    # 5. Gender check (immutable)
+    if "gender" in hard_constraints:
+        req_gender = hard_constraints["gender"]
+        cand_gender = candidate_attrs.get("gender")
+        if cand_gender not in (req_gender, "U", "unisex"):
+            return False, f"Gender '{cand_gender}' incompatible with requirement '{req_gender}'"
+
+    # 6. Returnability check (if required)
+    if hard_constraints.get("returnable") is True:
+        cand_returnable = product_returnable if product_returnable is not None else candidate_attrs.get("returnable", True)
+        if not cand_returnable:
+            return False, "Product is non-returnable but returnability is required"
+
+    # 7. Delivery days check (if specified)
+    if "delivery_max_days" in hard_constraints and product_delivery_days is not None:
+        max_days = hard_constraints["delivery_max_days"]
+        if product_delivery_days > max_days:
+            return False, f"Delivery SLA {product_delivery_days} days exceeds required max {max_days} days"
+
+    return True, None
+
+
 def compute_rescue_score(
     candidate_attrs: dict,
     original_constraints: dict,
@@ -90,48 +168,49 @@ def compute_rescue_score(
     original_price_minor: int,
 ) -> float:
     """
-    Rescue objective function (CTO #6).
-
-    rescue_score = constraint_match + price_similarity + attribute_similarity
-
-    Hard constraints are binary filters (evaluated before this function).
-    This function scores only soft/preference dimensions.
+    Stage 2 — Soft Ranking Objective Function (CTO #3).
+    
+    IMPORTANT: Hard constraints (budget, size, category, quantity) MUST NOT be
+    included in this continuous score. This function scores ONLY soft/preference
+    dimensions for candidates that have ALREADY passed the Stage 1 Hard Filter.
+    
+    Dimensions:
+    - Color similarity: weight 0.35 (exact = 0.35, adjacent = 0.175)
+    - Brand similarity: weight 0.25 (exact = 0.25)
+    - Price proximity:  weight 0.40 (ratio min(p1,p2) / max(p1,p2))
 
     Returns: float between 0.0 and 1.0
     """
     score = 0.0
     max_score = 0.0
 
-    # 1. Color match (0.3 weight)
-    max_score += 0.3
+    # 1. Color similarity (0.35 weight)
     orig_color = original_constraints.get("color")
-    cand_color = candidate_attrs.get("color")
-    if orig_color and cand_color:
-        if cand_color == orig_color:
-            score += 0.3
-        elif cand_color in COLOR_ADJACENCY.get(orig_color, []):
-            score += 0.15  # adjacent color partial match
+    if orig_color:
+        max_score += 0.35
+        cand_color = candidate_attrs.get("color", "").lower()
+        orig_color_clean = orig_color.lower()
+        if cand_color == orig_color_clean:
+            score += 0.35
+        elif cand_color in COLOR_ADJACENCY.get(orig_color_clean, []):
+            score += 0.175  # adjacent color partial match
 
-    # 2. Brand match (0.2 weight)
-    max_score += 0.2
+    # 2. Brand similarity (0.25 weight)
     orig_brand = original_constraints.get("brand")
-    cand_brand = candidate_attrs.get("brand")
-    if orig_brand and cand_brand:
-        if cand_brand == orig_brand:
-            score += 0.2
+    if orig_brand:
+        max_score += 0.25
+        cand_brand = candidate_attrs.get("brand", "").lower()
+        if cand_brand == orig_brand.lower():
+            score += 0.25
 
-    # 3. Price similarity (0.3 weight) — closer price = higher score
-    max_score += 0.3
-    if original_price_minor > 0:
+    # 3. Price proximity (0.40 weight) — closer to target price gets higher score
+    if original_price_minor > 0 and candidate_price_minor > 0:
+        max_score += 0.40
         price_ratio = min(candidate_price_minor, original_price_minor) / max(candidate_price_minor, original_price_minor)
-        score += 0.3 * price_ratio
+        score += 0.40 * price_ratio
 
-    # 4. Category match (0.2 weight)
-    max_score += 0.2
-    orig_cat = original_constraints.get("category")
-    cand_cat = candidate_attrs.get("category")
-    if orig_cat and cand_cat:
-        if cand_cat == orig_cat:
-            score += 0.2
+    if max_score == 0.0:
+        return 1.0  # If no soft preferences were given, any candidate passing Stage 1 is fully acceptable
 
-    return round(score / max_score if max_score > 0 else 0.0, 3)
+    return round(score / max_score, 3)
+

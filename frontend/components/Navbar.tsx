@@ -2,12 +2,31 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShieldCheck, Menu, ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { ShieldCheck, Menu, ArrowRight, RotateCcw } from 'lucide-react';
 import { getPageMeta } from '@/lib/nav';
+import { resetDemoWorkspace } from '@/lib/api';
 
 export function Navbar({ onMenuClick }: { onMenuClick?: () => void }) {
   const pathname = usePathname();
   const page = getPageMeta(pathname);
+  const [resetting, setResetting] = useState(false);
+
+  async function handleResetDemo() {
+    if (!confirm('Reset demo workspace to pristine baseline state? This resets inventory, test runs, and test journeys.')) {
+      return;
+    }
+    setResetting(true);
+    try {
+      await resetDemoWorkspace();
+      window.location.reload();
+    } catch (err) {
+      console.error('Failed to reset demo workspace', err);
+      alert('Failed to reset demo workspace');
+    } finally {
+      setResetting(false);
+    }
+  }
 
   return (
     <header className="h-16 border-b border-slate-200 bg-white/90 backdrop-blur-md px-4 md:px-8 flex items-center justify-between sticky top-0 z-30 gap-3">
@@ -29,10 +48,28 @@ export function Navbar({ onMenuClick }: { onMenuClick?: () => void }) {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Demo Mode Badge (CTO #24) */}
+        <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
+          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+          <span>Demo Workspace · Test Mode</span>
+        </div>
+
+        {/* 12 safety checks */}
         <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
           <span>12 safety checks on</span>
         </div>
+
+        {/* Reset Demo Workspace Button (CTO #23) */}
+        <button
+          onClick={handleResetDemo}
+          disabled={resetting}
+          title="Reset demo workspace to pristine reference state (CTO #23)"
+          className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-300 transition-all shadow-2xs"
+        >
+          <RotateCcw className={`w-3.5 h-3.5 text-slate-600 ${resetting ? 'animate-spin' : ''}`} />
+          <span className="hidden sm:inline">{resetting ? 'Resetting...' : 'Reset Demo'}</span>
+        </button>
 
         {page.next && (
           <Link

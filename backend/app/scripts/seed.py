@@ -505,3 +505,68 @@ async def _seed_demo_audit_events(db: AsyncSession) -> None:
 
     await db.flush()
     logger.info("seeded_demo_audit_events count=%d", len(demo_events))
+
+
+async def reset_demo_workspace(db: AsyncSession) -> dict:
+    """
+    Reset demo workspace to pristine baseline state (CTO #23).
+    - Deletes extra non-baseline benchmark runs
+    - Resets inventory levels and clears reservations
+    - Restores active policy
+    - Restores merchant lifecycle state
+    """
+    from sqlalchemy import delete, update
+    from app.models import Journey, Order, CheckoutSession, CheckoutMandate
+
+    # 1. Delete extra benchmark runs created beyond the demo baseline
+    await db.execute(
+        delete(BenchmarkRun).where(BenchmarkRun.id != DEMO_RUN_ID)
+    )
+
+    # 2. Delete test journeys created during demo testing
+    await db.execute(
+        delete(Journey).where(~Journey.id.startswith("seed-"))
+    )
+
+    # 3. Delete checkout sessions & mandates created during demo testing
+    await db.execute(delete(CheckoutSession))
+    await db.execute(delete(CheckoutMandate))
+
+    # 4. Reset inventory: quantity = 50, reserved = 0 for all variants
+    await db.execute(
+        update(Inventory).values(quantity=50, reserved=0)
+    )
+
+    # 5. Restore active policy version 1
+    await db.execute(
+        update(Policy).where(Policy.version == 1).values(is_active=True, allow_substitution=True)
+    )
+
+    # 6. Reset merchant lifecycle state
+    merchant_res = await db.execute(select(Merchant).where(Merchant.slug == DEMO_MERCHANT_SLUG))
+    m = merchant_res.scalar_one_or_none()
+    if m:
+        await db.execute(
+            update(MerchantLifecycle)
+            .where(MerchantLifecycle.merchant_id == m.id)
+            .values(
+                state="AI_READY",
+                scan_completed_at=datetime.now(timezone.utc) - timedelta(hours=2),
+                test_completed_at=datetime.now(timezone.utc) - timedelta(hours=1),
+                diagnosis_completed_at=datetime.now(timezone.utc) - timedelta(minutes=45),
+                optimization_completed_at=datetime.now(timezone.utc) - timedelta(minutes=30),
+                validation_completed_at=datetime.now(timezone.utc) - timedelta(minutes=15),
+                last_benchmark_run_id=DEMO_RUN_ID,
+                last_policy_version=1,
+            )
+        )
+
+    await db.commit()
+    logger.info("demo_workspace_reset_complete")
+    return {
+        "status": "RESET_SUCCESSFUL",
+        "merchant_slug": DEMO_MERCHANT_SLUG,
+        "baseline_run_id": DEMO_RUN_ID,
+        "reset_at": datetime.now(timezone.utc).isoformat(),
+        "message": "Demo workspace successfully restored to pristine reference state.",
+    }

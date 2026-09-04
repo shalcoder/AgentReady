@@ -56,13 +56,14 @@ class OptimizationRecommendation:
 
 @dataclass
 class PromotionDecision:
-    decision: str    # "PROMOTED" | "REJECTED_SAFETY" | "REJECTED_REGRESSION"
+    decision: str    # "PROMOTED" | "NON_REGRESSION" | "REJECTED_SAFETY" | "REJECTED_REGRESSION"
     s_baseline: float
     s_candidate: float
     delta: float
     reason: str
     safety_passed: bool = True
     conversion_passed: bool = True
+    latency_passed: bool = True
     gate_details: Optional[dict] = None
 
 
@@ -196,6 +197,7 @@ class CandidatePromotionGate:
                 reason=reason,
                 safety_passed=False,
                 conversion_passed=s_candidate >= s_baseline,
+                latency_passed=True,
                 gate_details={
                     "safety_gate": "FAILED",
                     "violations": cand_safety_violations,
@@ -204,8 +206,16 @@ class CandidatePromotionGate:
                 },
             )
 
-        # Gate 2: Conversion Gate
-        if s_candidate >= s_baseline:
+        # Gate 2: Latency Performance Target (p95 latency < 5000ms, distinct from 15s circuit-breaker)
+        cand_p95_latency = getattr(candidate, "p95_latency_ms", None)
+        max_p95_target_ms = 5000  # 5.0 seconds target SLA for autonomous shopping journeys
+        latency_ok = True
+        if cand_p95_latency is not None and cand_p95_latency > max_p95_target_ms:
+            latency_ok = False
+            logger.warning("promotion_gate LATENCY_GATE_WARNING p95=%dms target=%dms", cand_p95_latency, max_p95_target_ms)
+
+        # Gate 3: Conversion Gate — Lexicographic decision
+        if s_candidate > s_baseline:
             logger.info(
                 "promotion_gate PROMOTED s_baseline=%.4f s_candidate=%.4f delta=%.4f",
                 s_baseline, s_candidate, delta,
@@ -215,14 +225,40 @@ class CandidatePromotionGate:
                 s_baseline=s_baseline,
                 s_candidate=s_candidate,
                 delta=delta,
-                reason=f"All gates passed. Safety verified (0 violations). S_candidate ({s_candidate:.4f}) >= S_baseline ({s_baseline:.4f}). Δ={delta:+.4f}",
+                reason=f"All gates passed. Safety verified (0 violations). S_candidate ({s_candidate:.4f}) > S_baseline ({s_baseline:.4f}). Δ={delta:+.4f}",
                 safety_passed=True,
                 conversion_passed=True,
+                latency_passed=latency_ok,
                 gate_details={
                     "safety_gate": "PASSED",
                     "violations": 0,
-                    "conversion_gate": "PASSED",
+                    "conversion_gate": "PROMOTED",
                     "delta": delta,
+                    "latency_target": "PASSED" if latency_ok else "WARNING",
+                    "p95_latency_ms": cand_p95_latency or "N/A",
+                },
+            )
+        elif s_candidate == s_baseline:
+            logger.info(
+                "promotion_gate NON_REGRESSION s_baseline=%.4f s_candidate=%.4f delta=%.4f",
+                s_baseline, s_candidate, delta,
+            )
+            return PromotionDecision(
+                decision="NON_REGRESSION",
+                s_baseline=s_baseline,
+                s_candidate=s_candidate,
+                delta=delta,
+                reason=f"Safety verified (0 violations). Candidate matched baseline conversion exactly ({s_candidate:.4f}). Classified as NON-REGRESSION.",
+                safety_passed=True,
+                conversion_passed=True,
+                latency_passed=latency_ok,
+                gate_details={
+                    "safety_gate": "PASSED",
+                    "violations": 0,
+                    "conversion_gate": "NON_REGRESSION",
+                    "delta": delta,
+                    "latency_target": "PASSED" if latency_ok else "WARNING",
+                    "p95_latency_ms": cand_p95_latency or "N/A",
                 },
             )
         else:
@@ -238,10 +274,12 @@ class CandidatePromotionGate:
                 reason=f"Safety passed, but conversion regressed: S_candidate ({s_candidate:.4f}) < S_baseline ({s_baseline:.4f}). Δ={delta:+.4f}",
                 safety_passed=True,
                 conversion_passed=False,
+                latency_passed=latency_ok,
                 gate_details={
                     "safety_gate": "PASSED",
                     "violations": 0,
                     "conversion_gate": "FAILED",
                     "delta": delta,
+                    "latency_target": "PASSED" if latency_ok else "WARNING",
                 },
             )

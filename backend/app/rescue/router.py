@@ -28,6 +28,7 @@ from app.rescue.relaxation import (
     CONSTRAINT_POLICY,
     get_hard_constraints,
     get_relaxable_constraints,
+    evaluate_stage1_hard_filter,
     compute_rescue_score,
 )
 
@@ -168,30 +169,42 @@ async def attempt_rescue(
     search_result = await db.execute(query)
     rows = search_result.all()
 
-    # Filter by variant-level hard constraints (size, gender, quantity)
+    # Stage 1 — Hard Filter: Remove any candidate failing any immutable constraint
     candidates: list[RescueCandidate] = []
     original_price = hard.get("budget_max", 0)
 
     for variant, product, inv in rows:
         attrs = variant.attributes_json or {}
-
-        # Hard constraint checks
-        hard_ok = True
-        if "size" in hard and attrs.get("size") != hard["size"]:
-            hard_ok = False
-        if "gender" in hard and attrs.get("gender") not in (hard["gender"], "U"):
-            hard_ok = False
-
-        # Inventory check
         available = (inv.quantity - inv.reserved) if inv else 0
-        quantity_needed = hard.get("quantity", 1)
-        if available < quantity_needed:
-            hard_ok = False
+
+        # Run Stage 1 Hard Filter (budget, size, category, quantity, gender, etc.)
+        hard_ok, reason = evaluate_stage1_hard_filter(
+            candidate_attrs=attrs,
+            category=product.category,
+            price_minor=variant.price_minor,
+            available_stock=available,
+            hard_constraints=hard,
+        )
 
         if not hard_ok:
+            logger.debug(
+                "rescue_candidate_stage1_rejected sku=%s reason=%s",
+                variant.sku, reason,
+            )
             continue
 
-        # 6. Compute rescue score for soft constraints
+        # Check price delta within policy tolerance
+        if original_price > 0:
+            price_delta_pct = abs(variant.price_minor - original_price) / original_price * 100
+            max_delta = policy.max_substitution_price_delta_pct
+            if price_delta_pct > max_delta and variant.price_minor > original_price:
+                logger.debug(
+                    "rescue_candidate_price_delta_exceeded sku=%s delta=%.1f%% max=%.1f%%",
+                    variant.sku, price_delta_pct, max_delta,
+                )
+                continue
+
+        # Stage 2 — Soft Ranking: Only candidates that passed Stage 1 are scored
         matched = []
         relaxed = []
         for key, info in soft.items():
@@ -203,18 +216,11 @@ async def attempt_rescue(
                 relaxed.append(key)
 
         rescue_score = compute_rescue_score(
-            candidate_attrs={**attrs, "category": product.category},
+            candidate_attrs=attrs,
             original_constraints=constraints,
             candidate_price_minor=variant.price_minor,
             original_price_minor=original_price,
         )
-
-        # Check price delta within policy tolerance
-        if original_price > 0:
-            price_delta_pct = abs(variant.price_minor - original_price) / original_price * 100
-            max_delta = policy.max_substitution_price_delta_pct
-            if price_delta_pct > max_delta and variant.price_minor > original_price:
-                continue  # Skip candidates that exceed price delta tolerance
 
         candidates.append(RescueCandidate(
             variant_id=variant.id,

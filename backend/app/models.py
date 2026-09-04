@@ -487,6 +487,7 @@ class BenchmarkRun(Base):
     total_gmv_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     recovered_gmv_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     gmv_at_risk_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    p95_latency_ms: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, nullable=False)
 
     benchmark_failures: Mapped[list["Failure"]] = relationship("Failure", back_populates="benchmark_run")
