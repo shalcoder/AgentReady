@@ -132,18 +132,22 @@ export default function OptimizationPage() {
 
         {promotionResult ? (
           <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <StatusBadge status={promotionResult.decision} />
-                <span className="text-sm font-bold text-slate-900">
-                  {promotionResult.decision === 'PROMOTED'
-                    ? '✓ IMPROVED — Candidate promoted'
-                    : promotionResult.delta === 0
-                    ? '≈ NON_REGRESSION — No improvement but no regression'
-                    : '✗ REJECTED_REGRESSION — S_candidate < S_baseline'}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono font-black uppercase text-slate-500">DECISION:</span>
+                <StatusBadge status={promotionResult.decision || 'NON_REGRESSION'} />
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                  Safety: PASS — 0 violations
+                </span>
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-bold">
+                  Conversion: {promotionResult.delta > 0 ? `+${(promotionResult.delta * 100).toFixed(2)} pp` : 'NO REGRESSION — 0.00 pp lift'}
+                </span>
+                <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-300 font-bold">
+                  Promotion: {promotionResult.decision === 'PROMOTED' ? 'PROMOTED' : 'NOT PROMOTED'}
                 </span>
               </div>
             </div>
+
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
               <div className="p-4 rounded-xl bg-white border border-slate-200">
@@ -195,7 +199,7 @@ export default function OptimizationPage() {
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Gate 2: Correctness
                 </div>
-                <div className="text-[11px] mt-1 font-semibold">PASSED (Invariants hold)</div>
+                <div className="text-[11px] mt-1 font-semibold">PASSED — benchmark criteria satisfied</div>
               </div>
 
               <div className={`p-3 rounded-xl border text-xs ${

@@ -198,6 +198,8 @@ from app.acp.router import router as acp_router
 from app.ap2.router import router as ap2_router
 
 from app.commerce.router import router as commerce_router
+from app.payment.test_credentials import router as test_credentials_router
+from app.demo.router import router as demo_router
 
 app.include_router(merchant_router)
 app.include_router(journey_router)
@@ -209,6 +211,8 @@ app.include_router(rescue_router)
 app.include_router(acp_router)
 app.include_router(ap2_router)
 app.include_router(commerce_router)
+app.include_router(test_credentials_router)
+app.include_router(demo_router)
 
 
 # ─── Capability Manifest (CTO #16) ───────────────────────────────

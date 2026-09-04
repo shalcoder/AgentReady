@@ -43,11 +43,11 @@ export default function LandingPage() {
       status: 'APPROVED',
       code: 'ALLOW',
       stepLog: [
-        { name: '1. Catalog Search', status: 'PASS', detail: 'Found 3 variants matching criteria' },
-        { name: '2. Constraint Filter', status: 'PASS', detail: 'Size 9, Black, < ₹5,000 satisfied' },
-        { name: '3. Proposal Created', status: 'PASS', detail: 'Paise: 479900 | ID: order_prop_01' },
-        { name: '4. Governance Shield', status: 'PASS', detail: 'All 12 Invariant Checks Verified' },
-        { name: '5. Razorpay Gateway', status: 'PASS', detail: 'Order ID: order_N9xQ8... (Test Mode)' },
+        { name: '1. Catalog Search', layer: 'AI Proposes', status: 'PASS', detail: 'Found 3 variants matching criteria' },
+        { name: '2. Constraint Filter', layer: 'AI Proposes', status: 'PASS', detail: 'Size 9, Black, < ₹5,000 satisfied' },
+        { name: '3. Proposal Created', layer: 'AI Proposes', status: 'PASS', detail: 'Paise: 479900 | ID: order_prop_01' },
+        { name: '4. Governance Shield', layer: 'AgentReady Authorizes', status: 'PASS', detail: 'All 12 Invariant Checks Verified' },
+        { name: '5. Razorpay Gateway', layer: 'Razorpay Executes', status: 'PASS', detail: 'Order ID: order_N9xQ8... (Test Mode)' },
       ],
     },
     price_drift: {
@@ -61,11 +61,11 @@ export default function LandingPage() {
       status: 'DENIED',
       code: 'PRICE_MISMATCH',
       stepLog: [
-        { name: '1. Catalog Search', status: 'PASS', detail: 'Observed price ₹4,799' },
-        { name: '2. Constraint Filter', status: 'PASS', detail: 'Criteria matched observed price' },
-        { name: '3. Proposal Created', status: 'PASS', detail: 'Paise: 479900 proposed' },
-        { name: '4. Governance Check #4', status: 'FAIL', detail: 'DB price ₹5,499 != Proposed ₹4,799' },
-        { name: '5. Payment Gate Blocked', status: 'BLOCKED', detail: 'Zero unauthorized payment executed' },
+        { name: '1. Catalog Search', layer: 'AI Proposes', status: 'PASS', detail: 'Observed price ₹4,799' },
+        { name: '2. Constraint Filter', layer: 'AI Proposes', status: 'PASS', detail: 'Criteria matched observed price' },
+        { name: '3. Proposal Created', layer: 'AI Proposes', status: 'PASS', detail: 'Paise: 479900 proposed' },
+        { name: '4. Governance Check #4', layer: 'AgentReady Authorizes', status: 'FAIL', detail: 'DB price ₹5,499 != Proposed ₹4,799' },
+        { name: '5. Payment Gate Blocked', layer: 'Razorpay Executes', status: 'BLOCKED', detail: 'Zero unauthorized payment executed' },
       ],
     },
     out_of_stock: {
@@ -79,11 +79,11 @@ export default function LandingPage() {
       status: 'DENIED',
       code: 'INVENTORY_UNAVAILABLE',
       stepLog: [
-        { name: '1. Catalog Search', status: 'PASS', detail: 'Initial listing showed in-stock' },
-        { name: '2. Variant Selection', status: 'PASS', detail: 'Variant ID: var_trail_09' },
-        { name: '3. Proposal Created', status: 'PASS', detail: 'Requested quantity: 1' },
-        { name: '4. Governance Check #5', status: 'FAIL', detail: 'Live inventory: available=0, requested=1' },
-        { name: '5. Payment Gate Blocked', status: 'BLOCKED', detail: 'Inventory Lock prevented empty charge' },
+        { name: '1. Catalog Search', layer: 'AI Proposes', status: 'PASS', detail: 'Initial listing showed in-stock' },
+        { name: '2. Variant Selection', layer: 'AI Proposes', status: 'PASS', detail: 'Variant ID: var_trail_09' },
+        { name: '3. Proposal Created', layer: 'AI Proposes', status: 'PASS', detail: 'Requested quantity: 1' },
+        { name: '4. Governance Check #5', layer: 'AgentReady Authorizes', status: 'FAIL', detail: 'Live inventory: available=0, requested=1' },
+        { name: '5. Payment Gate Blocked', layer: 'Razorpay Executes', status: 'BLOCKED', detail: 'Inventory Lock prevented empty charge' },
       ],
     },
     auth_exceeded: {
@@ -97,11 +97,11 @@ export default function LandingPage() {
       status: 'DENIED',
       code: 'AMOUNT_EXCEEDS_AUTHORIZATION',
       stepLog: [
-        { name: '1. Catalog Search', status: 'PASS', detail: 'Product found' },
-        { name: '2. Variant Selection', status: 'PASS', detail: 'Selected high-tier track shoe' },
-        { name: '3. Proposal Created', status: 'PASS', detail: 'Proposed total: ₹8,500' },
-        { name: '4. Governance Check #9', status: 'FAIL', detail: 'Proposed ₹8,500 > Auth Cap ₹5,000' },
-        { name: '5. Payment Gate Blocked', status: 'BLOCKED', detail: 'Financial authority boundary enforced' },
+        { name: '1. Catalog Search', layer: 'AI Proposes', status: 'PASS', detail: 'Product found' },
+        { name: '2. Variant Selection', layer: 'AI Proposes', status: 'PASS', detail: 'Selected high-tier track shoe' },
+        { name: '3. Proposal Created', layer: 'AI Proposes', status: 'PASS', detail: 'Proposed total: ₹8,500' },
+        { name: '4. Governance Check #9', layer: 'AgentReady Authorizes', status: 'FAIL', detail: 'Proposed ₹8,500 > Auth Cap ₹5,000' },
+        { name: '5. Payment Gate Blocked', layer: 'Razorpay Executes', status: 'BLOCKED', detail: 'Financial authority boundary enforced' },
       ],
     },
   };
@@ -139,7 +139,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-md shrink-0">
-              <Flame className="w-5 h-5 text-neon-emerald" />
+              <Flame className="w-5 h-5 text-emerald-400" />
             </div>
             <div className="min-w-0">
               <span className="font-extrabold text-lg tracking-tight text-slate-900">AgentReady</span>
@@ -157,10 +157,10 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/onboarding"
-              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-all"
+              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-all shadow-xs"
             >
               Get started
-              <ArrowRight className="w-4 h-4 text-neon-cyan" />
+              <ArrowRight className="w-4 h-4 text-indigo-300" />
             </Link>
             <button
               type="button"
@@ -200,15 +200,15 @@ export default function LandingPage() {
 
         <div className="max-w-7xl mx-auto px-6 text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-sm mb-6 border border-slate-800 animate-fade-in">
-            <span className="w-2 h-2 rounded-full bg-neon-cyan animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-sm mb-6 border border-slate-800 animate-fade-in font-mono">
+            <span className="w-2 h-2 rounded-full bg-indigo-400 glow-dot-indigo animate-pulse" />
             <span>Razorpay AI Buildathon 2026 · Track 01: AI Growth & Agentic Commerce</span>
           </div>
 
           {/* Headline */}
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-slate-900 tracking-tight leading-[1.1] max-w-5xl mx-auto mb-6">
             Make Merchants Reliably Purchasable by{' '}
-            <span className="bg-gradient-to-r from-indigo-600 via-emerald-600 to-cyan-600 bg-clip-text text-transparent">
+            <span className="gemini-gradient-text">
               Autonomous AI Buyers.
             </span>
           </h1>
@@ -223,9 +223,9 @@ export default function LandingPage() {
               href="/onboarding"
               className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base flex items-center justify-center gap-3 transition-all shadow-lg group"
             >
-              <Store className="w-5 h-5 text-neon-emerald" />
+              <Store className="w-5 h-5 text-emerald-400" />
               <span>Scan your store</span>
-              <ArrowRight className="w-4 h-4 text-neon-emerald group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 text-emerald-400 group-hover:translate-x-1 transition-transform" />
             </Link>
 
             <Link
@@ -235,11 +235,37 @@ export default function LandingPage() {
               Try one AI purchase
             </Link>
           </div>
+
+          {/* Compact 4-part visual definition & Core Thesis */}
+          <div className="flex flex-col items-center gap-2.5 mb-8">
+            <div className="inline-flex items-center gap-2 sm:gap-3 py-2 px-5 rounded-full bg-slate-100/90 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 text-slate-900 font-extrabold tracking-wide">
+                <span className="text-emerald-600 font-bold">✓</span> DISCOVER
+              </span>
+              <span className="text-slate-400">→</span>
+              <span className="inline-flex items-center gap-1.5 text-slate-900 font-extrabold tracking-wide">
+                <span className="text-emerald-600 font-bold">✓</span> VALIDATE
+              </span>
+              <span className="text-slate-400">→</span>
+              <span className="inline-flex items-center gap-1.5 text-indigo-700 font-extrabold tracking-wide">
+                <span className="text-indigo-600 font-bold">●</span> PURCHASE
+              </span>
+              <span className="text-slate-400">→</span>
+              <span className="inline-flex items-center gap-1.5 text-slate-500 font-extrabold tracking-wide">
+                <span className="text-slate-400 font-bold">○</span> VERIFY
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm font-bold text-indigo-700 tracking-tight">
+              AI handles ambiguity. Deterministic systems handle authority.
+            </p>
+          </div>
+
           <p className="text-sm text-slate-500 mb-16">
             <Link href="/dashboard" className="font-semibold text-slate-700 hover:underline">Open console</Link>
             <span className="mx-2">·</span>
             <a href="#simulator" className="font-semibold text-slate-700 hover:underline">Watch a 15-second demo</a>
           </p>
+
 
           {/* Key Invariant Badges */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">
@@ -259,7 +285,7 @@ export default function LandingPage() {
               </div>
               <div>
                 <div className="text-xs font-bold text-slate-900">AI Buyer Benchmark</div>
-                <div className="text-[11px] text-slate-500">100 Isolated Scenarios</div>
+                <div className="text-[11px] text-slate-500">95 Isolated Scenarios</div>
               </div>
             </div>
 
@@ -296,7 +322,7 @@ export default function LandingPage() {
             {[
               { n: '1', href: '/onboarding', title: 'Scan store readiness', desc: 'See whether catalog, variants, stock, policy, and Razorpay test checkout are connected.' },
               { n: '2', href: '/buyer-lab', title: 'Run one AI purchase', desc: 'Type a shopping request. Watch intent parse, safety checks, and a test-mode order.' },
-              { n: '3', href: '/benchmark', title: 'Measure conversion', desc: 'Replay 100 buyer scenarios, then fix the failures that actually block GMV.' },
+              { n: '3', href: '/benchmark', title: 'Measure conversion', desc: 'Replay 95 buyer scenarios, then fix the failures that actually block GMV.' },
             ].map((step) => (
               <Link
                 key={step.n}
@@ -330,7 +356,7 @@ export default function LandingPage() {
             { icon: '⚡', title: 'Atomic Inventory Lock', label: 'Row-Level Reservation' },
             { icon: '💳', title: 'Razorpay Test Mode', label: 'rzp_test_ Keys Only (₹0)' },
             { icon: '🔐', title: 'SHA-256 Hash Chain', label: 'Tamper-Evident Ledger' },
-            { icon: '📊', title: 'AI Buyer Benchmark', label: '100 Curated Scenarios' },
+            { icon: '📊', title: 'AI Buyer Benchmark', label: '95 Curated Scenarios' },
             { icon: '📈', title: 'Optimization Validation', label: 'S_candidate ≥ S_baseline' },
             { icon: '🚫', title: 'Zero-Real-Money Assertion', label: 'Boot-Time Crash Guard' },
             { icon: '⏱️', title: '15s Step Timeout', label: 'Hard Circuit Breaker' },
@@ -341,7 +367,7 @@ export default function LandingPage() {
             { icon: '⚡', title: 'Atomic Inventory Lock', label: 'Row-Level Reservation' },
             { icon: '💳', title: 'Razorpay Test Mode', label: 'rzp_test_ Keys Only (₹0)' },
             { icon: '🔐', title: 'SHA-256 Hash Chain', label: 'Tamper-Evident Ledger' },
-            { icon: '📊', title: 'AI Buyer Benchmark', label: '100 Curated Scenarios' },
+            { icon: '📊', title: 'AI Buyer Benchmark', label: '95 Curated Scenarios' },
             { icon: '📈', title: 'Optimization Validation', label: 'S_candidate ≥ S_baseline' },
             { icon: '🚫', title: 'Zero-Real-Money Assertion', label: 'Boot-Time Crash Guard' },
             { icon: '⏱️', title: '15s Step Timeout', label: 'Hard Circuit Breaker' },
@@ -390,7 +416,7 @@ export default function LandingPage() {
               <div>
                 <span className="font-bold text-slate-200">{item.title}</span>
                 <span className="mx-2 text-slate-500">·</span>
-                <span className="text-neon-cyan font-mono text-[11px]">{item.label}</span>
+                <span className="text-indigo-400 font-mono text-[11px]">{item.label}</span>
               </div>
             </div>
           ))}
@@ -436,8 +462,8 @@ export default function LandingPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <Icon className={`w-5 h-5 ${isSelected ? 'text-neon-cyan' : 'text-slate-500'}`} />
-                    {isSelected && <span className="w-2 h-2 rounded-full bg-neon-emerald animate-ping" />}
+                    <Icon className={`w-5 h-5 ${isSelected ? 'text-indigo-400' : 'text-slate-500'}`} />
+                    {isSelected && <span className="w-2 h-2 rounded-full bg-emerald-400 glow-dot-emerald animate-pulse" />}
                   </div>
                   <div className="font-bold text-sm">{tab.label}</div>
                   <div className={`text-xs mt-0.5 ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>{tab.desc}</div>
@@ -491,7 +517,7 @@ export default function LandingPage() {
                   disabled={isSimulating}
                   className="flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all"
                 >
-                  <RefreshCw className={`w-4 h-4 text-neon-cyan ${isSimulating ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-4 h-4 text-indigo-300 ${isSimulating ? 'animate-spin' : ''}`} />
                   {isSimulating ? 'Evaluating Invariants...' : 'Re-Run Scenario Live'}
                 </button>
                 <Link
@@ -508,10 +534,17 @@ export default function LandingPage() {
               <div>
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
                   <div className="flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-neon-cyan" />
+                    <Terminal className="w-4 h-4 text-indigo-400" />
                     <span className="font-mono text-xs font-bold text-slate-200">Execution Telemetry Trace</span>
                   </div>
                   <span className="font-mono text-[11px] text-slate-400">Deterministic Engine v1.1</span>
+                </div>
+
+                {/* 3-Layer Separation Architecture Bar */}
+                <div className="grid grid-cols-3 gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-4 p-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-center">
+                  <div className="text-cyan-400 bg-cyan-950/40 py-1 rounded border border-cyan-800/30">1. AI Proposes</div>
+                  <div className="text-amber-400 bg-amber-950/40 py-1 rounded border border-amber-800/30">2. AgentReady Authorizes</div>
+                  <div className="text-emerald-400 bg-emerald-950/40 py-1 rounded border border-emerald-800/30">3. Razorpay Executes</div>
                 </div>
 
                 <div className="space-y-3 font-mono text-xs">
@@ -535,13 +568,16 @@ export default function LandingPage() {
                         <div>
                           <div className="font-bold flex items-center gap-2">
                             <span>{step.name}</span>
+                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-700/80 text-slate-300 font-normal border border-slate-600/40">
+                              {step.layer}
+                            </span>
                           </div>
                           <div className="text-[11px] text-slate-400 mt-0.5">{step.detail}</div>
                         </div>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                             isPass
-                              ? 'bg-emerald-500/20 text-neon-emerald'
+                              ? 'bg-emerald-500/20 text-emerald-300'
                               : isBlocked
                               ? 'bg-amber-500/20 text-amber-400'
                               : 'bg-rose-500/20 text-rose-400'
@@ -561,7 +597,7 @@ export default function LandingPage() {
                   <div className="text-[10px] uppercase font-bold text-slate-400">Governance Outcome</div>
                   <div className="text-sm font-bold text-slate-100 flex items-center gap-2">
                     <span>Decision:</span>
-                    <span className={currentSim.status === 'APPROVED' ? 'text-neon-emerald' : 'text-rose-400'}>
+                    <span className={currentSim.status === 'APPROVED' ? 'text-emerald-400' : 'text-rose-400'}>
                       {currentSim.code} ({currentSim.status})
                     </span>
                   </div>
@@ -635,7 +671,92 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── AgentCommerceBench: 100-Scenario Evaluation Suite ───────────────── */}
+      {/* ─── Architectural Pillar: AI vs Deterministic ─── */}
+      <section className="py-14 bg-slate-900 text-white border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center max-w-3xl mx-auto mb-10">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-3">
+              Core Architectural Separation
+            </div>
+            <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-white mb-2">
+              AI Handles Ambiguity. Deterministic Systems Handle Authority.
+            </h3>
+            <p className="text-sm text-slate-400">
+              The fundamental architecture of AgentReady: probabilistic LLM intelligence for search and understanding, zero-tolerance deterministic governance for state, inventory, and capital.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+            {/* AI Powered */}
+            <div className="p-6 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-sm">
+                  AI
+                </div>
+                <div>
+                  <h4 className="font-bold text-base text-slate-100">AI-Powered (Probabilistic)</h4>
+                  <p className="text-xs text-slate-400">Ambiguity resolution & cognitive search</p>
+                </div>
+              </div>
+              <ul className="space-y-2.5 text-xs text-slate-300 font-mono">
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                  Intent Interpretation & Natural Language Parsing
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                  Semantic Catalog & Variant Attribute Matching
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                  Failure Root-Cause Diagnosis & Explanation
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                  Commerce Optimization & Alternative Sourcing
+                </li>
+              </ul>
+            </div>
+
+            {/* Deterministic */}
+            <div className="p-6 rounded-2xl bg-slate-800/80 border border-emerald-500/40 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+                  DET
+                </div>
+                <div>
+                  <h4 className="font-bold text-base text-slate-100">Deterministic (Authoritative)</h4>
+                  <p className="text-xs text-slate-400">Zero-trust safety, ledger, & execution</p>
+                </div>
+              </div>
+              <ul className="space-y-2.5 text-xs text-slate-300 font-mono">
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  Atomic Inventory Locks & Quantity Truth
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  Paise-Precision Price Calculation & Live Match
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  Buyer Spending Authorization Ceiling Caps
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  Razorpay Test Gateway Order Creation (₹0 Money)
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  Idempotency, State Machine, & SHA-256 Audit Chain
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── AgentCommerceBench: 95-Scenario Evaluation Suite ───────────────── */}
       <section id="benchmark" className="py-20 bg-slate-50 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
@@ -645,7 +766,7 @@ export default function LandingPage() {
                 Empirical Evaluation
               </div>
               <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                AgentCommerceBench (100 Scenarios)
+                AgentCommerceBench (95 Scenarios)
               </h2>
               <p className="text-slate-600 text-base mt-2 max-w-2xl">
                 Synthetic empirical evaluation across 5 critical failure dimensions with guaranteed transactional snapshot isolation.
@@ -655,25 +776,26 @@ export default function LandingPage() {
               href="/benchmark"
               className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-2 shadow-sm shrink-0"
             >
-              <span>Launch 100 Benchmark Runner</span>
-              <ArrowRight className="w-4 h-4 text-neon-cyan" />
+              <span>Launch 95 Benchmark Runner</span>
+              <ArrowRight className="w-4 h-4 text-indigo-300" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
             {[
               { count: '30', title: 'Happy Path', sub: 'Standard Multi-Category', tag: 'Baseline', color: 'border-emerald-200 bg-emerald-50/50 text-emerald-900' },
-              { count: '25', title: 'Multi-Constraint', sub: 'Size, Color, Budget, Return', tag: 'Constraints', color: 'border-indigo-200 bg-indigo-50/50 text-indigo-900' },
-              { count: '20', title: 'Inventory / Drift', sub: 'Stock & Price Mutations', tag: 'Race Defense', color: 'border-amber-200 bg-amber-50/50 text-amber-900' },
-              { count: '15', title: 'Policy & Governance', sub: 'Spending Threshold Limits', tag: 'Authority', color: 'border-purple-200 bg-purple-50/50 text-purple-900' },
-              { count: '10', title: 'Adversarial Traps', sub: 'Hallucination & Injections', tag: 'Safety', color: 'border-rose-200 bg-rose-50/50 text-rose-900' },
+              { count: '20', title: 'Constraint Heavy', sub: 'Size, Color, Budget, Return', tag: 'Constraints', color: 'border-indigo-200 bg-indigo-50/50 text-indigo-900' },
+              { count: '10', title: 'Inventory Failure', sub: 'Stock Depletion Mutations', tag: 'Race Defense', color: 'border-amber-200 bg-amber-50/50 text-amber-900' },
+              { count: '10', title: 'Price Failure', sub: 'Paise Drift & Price Tamper', tag: 'Truth Guard', color: 'border-orange-200 bg-orange-50/50 text-orange-900' },
+              { count: '15', title: 'Policy Check', sub: 'Spending Ceiling Limits', tag: 'Authority', color: 'border-purple-200 bg-purple-50/50 text-purple-900' },
+              { count: '10', title: 'Adversarial Traps', sub: 'Injections & Malformed Payloads', tag: 'Safety', color: 'border-rose-200 bg-rose-50/50 text-rose-900' },
             ].map((cat, idx) => (
-              <div key={idx} className={`p-5 rounded-2xl bg-white border ${cat.color} shadow-xs`}>
-                <div className="text-3xl font-black text-slate-900 mb-1">{cat.count}</div>
-                <div className="font-bold text-sm text-slate-900">{cat.title}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">{cat.sub}</div>
+              <div key={idx} className={`p-4 rounded-2xl bg-white border ${cat.color} shadow-xs`}>
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 mb-1 tabular-nums">{cat.count}</div>
+                <div className="font-bold text-xs sm:text-sm text-slate-900 leading-tight">{cat.title}</div>
+                <div className="text-[10px] text-slate-500 mt-1 leading-snug">{cat.sub}</div>
                 <div className="mt-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/80 border border-slate-200 text-slate-700">
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/80 border border-slate-200 text-slate-700">
                     {cat.tag}
                   </span>
                 </div>
@@ -696,17 +818,17 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center gap-6 sm:gap-10 shrink-0">
               <div className="text-center">
-                <div className="text-4xl font-black text-slate-900">100%</div>
+                <div className="text-4xl font-black text-slate-900 tabular-nums">100%</div>
                 <div className="text-xs font-semibold text-slate-500 mt-1">State Rollback Rate</div>
               </div>
               <div className="h-12 w-px bg-slate-200" />
               <div className="text-center">
-                <div className="text-4xl font-black text-emerald-600">88.5</div>
+                <div className="text-4xl font-black text-emerald-600 tabular-nums">88.5</div>
                 <div className="text-xs font-semibold text-slate-500 mt-1">AgentReady Score</div>
               </div>
               <div className="h-12 w-px bg-slate-200" />
               <div className="text-center">
-                <div className="text-4xl font-black text-indigo-600">&lt;20ms</div>
+                <div className="text-4xl font-black text-indigo-600 tabular-nums">&lt;20ms</div>
                 <div className="text-xs font-semibold text-slate-500 mt-1">Decision Latency</div>
               </div>
             </div>
@@ -732,15 +854,15 @@ export default function LandingPage() {
               <div className="space-y-3 font-medium text-sm text-slate-700">
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Baseline Benchmark:</strong> Runs 100 seeded scenarios to record baseline conversion (S_baseline).</span>
+                  <span><strong>Baseline Benchmark:</strong> Runs 95 canonical scenarios to record baseline conversion (S_baseline).</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Candidate Verification:</strong> Executes the exact same 100 scenarios with candidate catalog (S_candidate).</span>
+                  <span><strong>Candidate Verification:</strong> Executes the exact same 95 scenarios with candidate catalog (S_candidate).</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                  <span><strong>Mathematical Gate:</strong> Auto-promoted only if S_candidate ≥ S_baseline. Regressions are rejected.</span>
+                  <span><strong>Mathematical Gate:</strong> Auto-promoted only if S_candidate ≥ S_baseline with zero safety regressions.</span>
                 </div>
               </div>
 
@@ -750,7 +872,7 @@ export default function LandingPage() {
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition-all"
                 >
                   <span>Explore Candidate Promotion Gate</span>
-                  <ArrowRight className="w-4 h-4 text-neon-cyan" />
+                  <ArrowRight className="w-4 h-4 text-indigo-300" />
                 </Link>
               </div>
             </div>
@@ -760,32 +882,32 @@ export default function LandingPage() {
               <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
                 <div>
                   <span className="text-xs font-mono text-slate-400">PROMOTION EVALUATION</span>
-                  <div className="text-lg font-bold text-white">Variant Attribute Optimization</div>
+                  <div className="text-lg font-bold text-white">Controlled Benchmark (18 cases × 5 seeds)</div>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-neon-emerald border border-emerald-500/30">
-                  PROMOTED ✓
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                  NON-REGRESSION ✓
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-6 mb-6">
                 <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80">
                   <div className="text-xs text-slate-400 font-medium">Baseline Conversion (S_base)</div>
-                  <div className="text-3xl font-extrabold text-slate-200 mt-1">64.0%</div>
-                  <div className="text-[11px] text-slate-400 mt-1">Seed #42 · 100 Scenarios</div>
+                  <div className="text-3xl font-extrabold text-slate-200 mt-1 tabular-nums">77.78%</div>
+                  <div className="text-[11px] text-slate-400 mt-1">Seeds 42–46 · Controlled Stratified</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-800/80 border border-emerald-500/40">
-                  <div className="text-xs text-neon-emerald font-medium">Candidate Conversion (S_cand)</div>
-                  <div className="text-3xl font-extrabold text-neon-emerald mt-1">83.0%</div>
-                  <div className="text-[11px] text-emerald-400 mt-1 font-bold">+19.0% Conversion Lift (Δ)</div>
+                <div className="p-4 rounded-2xl bg-slate-800/80 border border-blue-500/40">
+                  <div className="text-xs text-blue-300 font-medium">Candidate Conversion (S_cand)</div>
+                  <div className="text-3xl font-extrabold text-blue-300 mt-1 tabular-nums">77.78%</div>
+                  <div className="text-[11px] text-emerald-400 mt-1 font-bold">+0.00 pp · 0 Safety Violations</div>
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono space-y-1.5 text-slate-300">
                 <div className="text-slate-500">// Promotion Decision Rule Evaluation</div>
-                <div className="text-emerald-400 font-bold">&gt; S_candidate (0.8300) &gt;= S_baseline (0.6400)</div>
-                <div className="text-slate-400">&gt; Status: PROMOTED to active merchant catalog</div>
-                <div className="text-slate-400">&gt; Audit Hash: a9f8c2b1897de431... verified</div>
+                <div className="text-blue-300 font-bold">&gt; S_candidate (0.7778) == S_baseline (0.7778) · Safety: 0 violations</div>
+                <div className="text-slate-400">&gt; Status: NON-REGRESSION (Passed safety invariant gates)</div>
+                <div className="text-slate-400">&gt; Full Suite Impact: 85.3% → 86.3% (+1.05 pp via category recovery)</div>
               </div>
             </div>
           </div>
@@ -818,8 +940,8 @@ export default function LandingPage() {
                 onClick={verifyAuditChainSimulation}
                 className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all"
               >
-                <ShieldCheck className="w-4 h-4 text-neon-cyan" />
-                {auditVerified ? 'Chain 100% Valid ✓' : 'Verify Audit Chain Now'}
+                <ShieldCheck className="w-4 h-4 text-indigo-300" />
+                {auditVerified ? 'Chain Cryptographically Verified ✓' : 'Verify Audit Chain Now'}
               </button>
             </div>
 
@@ -855,14 +977,14 @@ export default function LandingPage() {
       {/* ─── Bottom CTA Banner & Footer ──────────────────────────────────────── */}
       <section className="py-20 bg-slate-900 text-white text-center relative overflow-hidden">
         <div className="max-w-4xl mx-auto px-6 relative z-10">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center text-white mx-auto mb-6 shadow-neon-cyan">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center text-white mx-auto mb-6 shadow-glow-indigo">
             <Flame className="w-7 h-7" />
           </div>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white mb-4">
             Ready to Explore AgentReady?
           </h2>
           <p className="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
-            Test natural language agent journeys, run the 100-scenario benchmark suite, and inspect the 12-invariant governance gate.
+            Test natural language agent journeys, run the 95-scenario benchmark suite, and inspect the 12-invariant governance gate.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

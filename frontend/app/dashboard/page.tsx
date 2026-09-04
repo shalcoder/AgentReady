@@ -409,8 +409,8 @@ export default function DashboardPage() {
                 <h3 className="font-bold text-slate-900">Payment Safety Engine — 12 Checks</h3>
                 <p className="text-xs text-slate-500">Deterministic governance — executed sequentially before every payment. Cannot be bypassed.</p>
               </div>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-neon-emerald animate-pulse" />
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1.5 shadow-2xs font-mono">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 glow-dot-emerald animate-pulse" />
                 All Active
               </span>
             </div>

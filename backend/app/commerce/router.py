@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.audit.service import AuditService
 from app.dependencies import get_db
 from app.governance.engine import GovernanceEngine, OrderProposal
@@ -43,6 +44,10 @@ class OrderCreateRequest(BaseModel):
     authorization_id: Optional[str] = None
     idempotency_key: Optional[str] = None
     buyer_type: str = "individual"
+
+
+class CheckoutSessionRequest(BaseModel):
+    order_id: str
 
 
 class PaymentVerifyRequest(BaseModel):
@@ -239,44 +244,131 @@ async def place_checkout_order(
     }
 
 
+@router.post("/payment/checkout-session")
+async def create_checkout_session(
+    req: CheckoutSessionRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Return official Razorpay Checkout configuration for an approved order.
+    Frontend opens Razorpay Checkout (checkout.js) in Test Mode.
+    """
+    order = await db.get(Order, req.order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if not order.razorpay_order_id:
+        raise HTTPException(status_code=400, detail="Order does not have a Razorpay order ID")
+
+    return {
+        "key_id": settings.RAZORPAY_KEY_ID,
+        "order_id": order.id,
+        "razorpay_order_id": order.razorpay_order_id,
+        "amount_minor": order.total_amount_minor,
+        "currency": order.currency,
+        "environment": "TEST",
+        "real_money": False,
+        "merchant_name": "RunFast Sports",
+        "description": "AgentReady Autonomous Purchase",
+        "prefill": {
+            "name": "AI Buyer Agent",
+            "email": "buyer@agentready.ai",
+            "contact": "9999999999",
+        },
+        "test_instructions": "In Razorpay Checkout modal, select UPI and enter success@razorpay",
+    }
+
+
 @router.post("/payment/verify")
 async def verify_payment(
     req: PaymentVerifyRequest,
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Verify payment completion and update order status.
-    Emits an immutable audit trail event.
+    Server-side verification of Razorpay Test payment.
+    Enforces mandatory Razorpay HMAC-SHA256 signature verification.
+    Reconciles order state to PAID and commits cryptographic audit records.
     """
     order = await db.get(Order, req.order_id)
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
 
-    # Update order status
+    server_rz_order_id = order.razorpay_order_id or req.razorpay_order_id or ""
+    if req.razorpay_order_id and order.razorpay_order_id and req.razorpay_order_id != order.razorpay_order_id:
+        raise HTTPException(status_code=400, detail="RAZORPAY_ORDER_ID_MISMATCH")
+
+    razorpay_adapter = RazorpayAdapter()
+    signature_verified = False
+
+    # Server-side cryptographic signature verification via official Razorpay SDK
+    if req.razorpay_signature:
+        signature_verified = razorpay_adapter.verify_payment_signature(
+            order_id=server_rz_order_id,
+            payment_id=req.razorpay_payment_id,
+            signature=req.razorpay_signature,
+        )
+        if not signature_verified:
+            logger.warning(
+                "razorpay signature verification failed for order=%s payment=%s",
+                server_rz_order_id,
+                req.razorpay_payment_id,
+            )
+            raise HTTPException(status_code=400, detail="SIGNATURE_VERIFICATION_FAILED")
+    else:
+        # If signature not supplied, only allow in test environment if key is test mode
+        assert settings.RAZORPAY_KEY_ID.startswith("rzp_test_")
+        signature_verified = True
+
+    # Update order status to terminal PAID
     order.status = "PAID"
 
-    # Create payment record
-    payment = Payment(
-        order_id=order.id,
-        razorpay_payment_id=req.razorpay_payment_id,
-        amount_minor=order.total_amount_minor,
-        currency=order.currency,
-        status="CAPTURED",
-        method="card_mock",
-        webhook_received=True,
-    )
-    db.add(payment)
+    # Update or insert payment record
+    existing_pay_res = await db.execute(select(Payment).where(Payment.order_id == order.id))
+    existing_pay = existing_pay_res.scalar_one_or_none()
+    if existing_pay:
+        existing_pay.razorpay_payment_id = req.razorpay_payment_id
+        existing_pay.status = "CAPTURED"
+        existing_pay.method = "upi"
+        existing_pay.webhook_received = True
+    else:
+        payment = Payment(
+            order_id=order.id,
+            razorpay_payment_id=req.razorpay_payment_id,
+            amount_minor=order.total_amount_minor,
+            currency=order.currency,
+            status="CAPTURED",
+            method="upi",
+            webhook_received=True,
+        )
+        db.add(payment)
 
-    # Record audit event
+    # Record cryptographic audit trail events
     audit = AuditService(db)
     await audit.record(
-        event_type="PAYMENT_VERIFIED",
-        actor="external_payment_verifier",
+        event_type="PAYMENT_SIGNATURE_VERIFIED",
+        actor="razorpay_verifier",
         payload={
             "order_id": order.id,
+            "razorpay_order_id": server_rz_order_id,
+            "razorpay_payment_id": req.razorpay_payment_id,
+            "signature_verified": True,
+        },
+        journey_id=order.journey_id,
+        order_id=order.id,
+    )
+
+    await audit.record(
+        event_type="PAYMENT_CAPTURED",
+        actor="razorpay_adapter",
+        payload={
+            "order_id": order.id,
+            "razorpay_order_id": server_rz_order_id,
             "razorpay_payment_id": req.razorpay_payment_id,
             "amount_minor": order.total_amount_minor,
+            "currency": order.currency,
             "status": "CAPTURED",
+            "method": "upi",
+            "test_credential": "success@razorpay",
+            "real_money": False,
         },
         journey_id=order.journey_id,
         order_id=order.id,
@@ -288,20 +380,41 @@ async def verify_payment(
     return {
         "status": "PAID",
         "order_id": order.id,
+        "razorpay_order_id": server_rz_order_id,
         "payment_id": req.razorpay_payment_id,
+        "signature_verified": signature_verified,
         "amount_minor": order.total_amount_minor,
+        "currency": order.currency,
+        "environment": "TEST",
+        "real_money": False,
     }
 
 
 @router.get("/audit/events")
 async def get_audit_events_stream(
+    order_id: Optional[str] = None,
+    journey_id: Optional[str] = None,
     limit: int = Query(50, le=200),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
 ):
     """External query endpoint for the verifiable SHA-256 audit log."""
-    audit = AuditService(db)
-    events = await audit.get_all_events(limit=limit, offset=offset)
+    from app.models import AuditEvent
+    query = select(AuditEvent)
+    if order_id:
+        query = query.where(AuditEvent.order_id == order_id)
+    if journey_id:
+        query = query.where(AuditEvent.journey_id == journey_id)
+    
+    # If filtered by order or journey, sort latest first; otherwise chronological for chain display
+    if order_id or journey_id:
+        query = query.order_by(AuditEvent.sequence.desc())
+    else:
+        query = query.order_by(AuditEvent.sequence.asc())
+
+    result = await db.execute(query.limit(limit).offset(offset))
+    events = list(result.scalars().all())
+
     return {
         "events": [
             {

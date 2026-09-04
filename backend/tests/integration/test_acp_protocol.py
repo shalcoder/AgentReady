@@ -9,6 +9,7 @@ Verifies:
 4. Session Lifecycle Transitions: CREATED -> UPDATED -> GOVERNANCE_PENDING -> APPROVED -> COMPLETED.
 """
 
+import uuid
 import pytest
 from httpx import ASGITransport, AsyncClient
 from app.main import app
@@ -24,7 +25,7 @@ async def setup_acp_variant():
         merchant = m_res.scalar_one_or_none()
         v_res = await db.execute(select(Variant).where(Variant.status == "active").limit(1))
         variant = v_res.scalar_one_or_none()
-        return merchant.id, variant.id, variant.price_minor
+        return str(merchant.id), str(variant.id), variant.price_minor
 
 
 @pytest.mark.asyncio
@@ -35,7 +36,7 @@ async def test_acp_session_idempotency(setup_acp_variant):
     Expected: exactly one checkout session, no duplicate creation.
     """
     merchant_id, variant_id, price_minor = setup_acp_variant
-    idempotency_key = "idem-test-acp-key-999"
+    idempotency_key = f"idem-test-acp-key-{uuid.uuid4().hex[:8]}"
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         # Request 1: Create checkout session
@@ -50,7 +51,7 @@ async def test_acp_session_idempotency(setup_acp_variant):
                 "currency": "INR",
             },
         )
-        assert resp1.status_code == 200, resp1.text
+        assert resp1.status_code == 201, resp1.text
         data1 = resp1.json()
         session_id_1 = data1["session_id"]
         assert data1["idempotency_key"] == idempotency_key

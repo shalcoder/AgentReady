@@ -23,7 +23,7 @@ export const PAGE_META: Record<string, NavItem> = {
     href: '/buyer-lab',
     label: 'AI Buyer Lab',
     description: 'Simulate one purchase in natural language',
-    next: { href: '/benchmark', label: 'Run the 100-scenario suite' },
+    next: { href: '/benchmark', label: 'Run the 95-scenario suite' },
   },
   '/journeys': {
     href: '/journeys',

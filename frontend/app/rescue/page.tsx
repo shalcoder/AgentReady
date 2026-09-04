@@ -28,8 +28,22 @@ export default function RescuePage() {
           Commerce Rescue
         </h1>
         <p className="text-slate-500 mt-1">
-          Recover failed AI buyer transactions within strict policy bounds. Budget and size are never relaxed.
+          Recover failed AI buyer transactions within strict policy bounds.
         </p>
+        <div className="mt-3.5 p-4 rounded-xl bg-amber-50/90 border-2 border-amber-300 text-amber-950 text-xs shadow-xs space-y-1">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-amber-700 flex-shrink-0" />
+            <span className="font-extrabold uppercase tracking-wide text-[11px] text-amber-900">
+              Architectural Invariant Guarantee
+            </span>
+          </div>
+          <p className="font-bold text-sm text-slate-900">
+            Hard constraints remain immutable.
+          </p>
+          <p className="text-slate-600 text-[11px]">
+            Size, Budget, and Category are never relaxed or negotiated; only soft attributes like Color and Brand are evaluated for alternative candidate matching.
+          </p>
+        </div>
       </div>
 
       {/* Rescue Pipeline */}

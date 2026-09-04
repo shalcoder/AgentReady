@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,94 +7,82 @@
 @layer base {
   :root {
     --foreground: 15, 23, 42;
-    --background: 255, 255, 255;
+    --background: 248, 250, 252;
   }
 
   body {
     color: rgb(var(--foreground));
-    background-color: #FFFFFF;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: #F8FAFC;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-feature-settings: 'zero' on;
   }
 }
 
-/* Crisp subtle grid background */
-.bg-grid-pattern {
-  background-size: 32px 32px;
+/* Subtle enterprise grid background */
+.bg-subtle-grid {
+  background-size: 28px 28px;
   background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
 }
 
-.bg-dot-pattern {
-  background-size: 24px 24px;
-  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+.bg-subtle-dots {
+  background-size: 20px 20px;
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
 }
 
-.bg-dark-grid-pattern {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+/* Gemini Spark Iridescent Styles */
+.gemini-gradient-text {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 40%, #0284C7 80%, #10B981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-/* Neon Glow Classes */
-.neon-glow-cyan {
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.4), 0 0 30px rgba(0, 240, 255, 0.15);
-}
-
-.neon-glow-emerald {
-  box-shadow: 0 0 15px rgba(0, 255, 136, 0.4), 0 0 30px rgba(0, 255, 136, 0.15);
-}
-
-.neon-glow-purple {
-  box-shadow: 0 0 15px rgba(168, 85, 247, 0.4), 0 0 30px rgba(168, 85, 247, 0.15);
-}
-
-.neon-text-cyan {
-  color: #00F0FF;
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
-}
-
-.neon-text-emerald {
-  color: #00FF88;
-  text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
-}
-
-.neon-border-animated {
+.gemini-spark-border {
   position: relative;
+  background: #FFFFFF;
 }
 
-.neon-border-animated::before {
+.gemini-spark-border::before {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(90deg, #00F0FF, #00FF88, #A855F7, #00F0FF);
-  background-size: 300% 300%;
-  animation: gradientMove 6s ease infinite;
+  background: linear-gradient(135deg, #6366F1, #8B5CF6, #38BDF8, #10B981);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
 }
 
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.gemini-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(99, 102, 241, 0.15) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite linear;
+}
+
+/* Tabular numbers for financial precision */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F8FAFC;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -104,12 +94,50 @@
   background: #94A3B8;
 }
 
+/* Glassmorphism & Enterprise Card Utilities */
+.glass-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+.glass-dark {
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(51, 65, 85, 0.6);
+}
+
+/* Glowing Micro-Status Indicators */
+.glow-dot-emerald {
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+}
+
+.glow-dot-amber {
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+}
+
+.glow-dot-rose {
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
+}
+
+.glow-dot-indigo {
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
+}
+
+.glow-dot-cyan {
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-marquee-reverse,
   .animate-pulse,
   .animate-ping,
-  .animate-spin {
+  .animate-spin,
+  .animate-fade-in-up,
+  .animate-pulse-subtle {
     animation: none !important;
   }
 }

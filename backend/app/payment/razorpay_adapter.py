@@ -118,6 +118,17 @@ class RazorpayAdapter:
             for p in response.get("items", [])
         ]
 
+    def fetch_payment(self, payment_id: str) -> RazorpayPaymentResult:
+        response = self._client.payment.fetch(payment_id)
+        return RazorpayPaymentResult(
+            id=response["id"],
+            order_id=response.get("order_id", ""),
+            amount=response["amount"],
+            currency=response["currency"],
+            status=response["status"],
+            method=response.get("method"),
+        )
+
     def verify_payment_signature(
         self, order_id: str, payment_id: str, signature: str
     ) -> bool:

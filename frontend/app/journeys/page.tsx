@@ -121,32 +121,61 @@ export default function JourneysPage() {
           <div className="space-y-2.5 max-h-[600px] overflow-y-auto pr-1">
             {filtered.map((j) => {
               const isSelected = selectedJourney?.journey_id === j.journey_id;
+              const intentDesc = j.intent?.constraints
+                ? `${j.intent.constraints.color ? `${j.intent.constraints.color} ` : ''}${j.intent.constraints.category || j.intent.goal || 'Product'}${j.intent.constraints.size ? ` / size ${j.intent.constraints.size}` : ''}`
+                : j.intent?.goal || 'AI Commerce Purchase';
+              const displayAmount = j.order_amount_minor
+                ? formatPaise(j.order_amount_minor)
+                : j.intent?.constraints?.budget_max
+                ? `Max ${formatPaise(j.intent.constraints.budget_max)}`
+                : null;
+
               return (
                 <div
                   key={j.journey_id}
                   onClick={() => selectJourney(j.journey_id)}
-                  className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+                  className={`p-4 rounded-2xl border cursor-pointer transition-all space-y-2.5 ${
                     isSelected
                       ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-slate-900/10'
                       : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:shadow-xs'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono text-xs font-bold">
-                      {j.journey_id.slice(0, 8)}...
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider">
+                      RUN-{j.journey_id.slice(0, 8)}
                     </span>
                     <StatusBadge status={j.result || j.status} />
                   </div>
-                  <div className="flex items-center justify-between text-xs font-medium">
-                    <span className="flex items-center gap-1 opacity-80">
-                      <Clock className="w-3.5 h-3.5" />
-                      {j.latency_ms ? `${j.latency_ms}ms` : 'In progress'}
-                    </span>
-                    {j.failure_code && (
-                      <span className={isSelected ? 'text-rose-300 font-bold' : 'text-rose-600 font-bold'}>
-                        {j.failure_code}
+
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className={`text-xs font-semibold truncate capitalize ${isSelected ? 'text-slate-100' : 'text-slate-900'}`}>
+                      {intentDesc}
+                    </p>
+                    {displayAmount && (
+                      <span className={`font-mono text-xs font-bold flex-shrink-0 ${isSelected ? 'text-emerald-300' : 'text-emerald-700'}`}>
+                        {displayAmount}
                       </span>
                     )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] pt-1">
+                    <span className={`px-2 py-0.5 rounded-md font-medium ${isSelected ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'}`}>
+                      {j.result === 'SUCCESS' || j.result === 'RECOVERED' ? '12/12 checks' : j.failure_code ? `Blocked: ${j.failure_code}` : 'Governance evaluated'}
+                    </span>
+                    {j.razorpay_order_id && (
+                      <span className={`px-2 py-0.5 rounded-md font-medium ${isSelected ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/40' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                        Payment verified
+                      </span>
+                    )}
+                    {j.rescue_attempts > 0 && (
+                      <span className={`px-2 py-0.5 rounded-md font-medium ${isSelected ? 'bg-amber-950/60 text-amber-300 border border-amber-800/40' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
+                        {j.rescue_attempts} rescue attempt
+                      </span>
+                    )}
+                    <span className={`ml-auto flex items-center gap-1 font-mono text-[10px] ${isSelected ? 'text-slate-400' : 'text-slate-500'}`}>
+                      <Clock className="w-3 h-3" />
+                      {j.latency_ms ? `${(j.latency_ms / 1000).toFixed(1)}s` : 'Active'}
+                    </span>
                   </div>
                 </div>
               );

@@ -3,7 +3,7 @@
  * Centralized strongly typed client for FastAPI backend.
  */
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 export interface Merchant {
   id: string;
@@ -238,7 +238,14 @@ export async function createAuthorization(data: {
   currency?: string;
   purpose?: string;
   expires_in_minutes?: number;
-}): Promise<{ authorization_id: string; expires_at: string }> {
+}): Promise<{
+  authorization_id: string;
+  max_amount_minor?: number;
+  currency?: string;
+  purpose?: string;
+  status?: string;
+  expires_at: string;
+}> {
   const res = await fetch(`${API_BASE}/api/v1/authorizations`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -391,11 +398,38 @@ export async function fetchAuditEvents(limit = 100): Promise<{ events: AuditEven
   return res.json();
 }
 
-export async function verifyAuditChain(): Promise<{ valid: boolean; error: string | null }> {
+export interface AuditVerifyResult {
+  valid: boolean;
+  error: string | null;
+  broken_details?: {
+    broken_link: string;
+    expected_hash: string;
+    received_hash: string;
+    sequence: number;
+  } | null;
+  total_events?: number;
+  verified_hashes?: number;
+  broken_links?: number;
+}
+
+export async function verifyAuditChain(): Promise<AuditVerifyResult> {
   const res = await fetch(`${API_BASE}/api/v1/audit/verify`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Failed to verify audit chain');
   return res.json();
 }
+
+export async function tamperAuditChain(): Promise<any> {
+  const res = await fetch(`${API_BASE}/api/v1/audit/tamper-test`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to trigger tamper test');
+  return res.json();
+}
+
+export async function restoreAuditChain(): Promise<any> {
+  const res = await fetch(`${API_BASE}/api/v1/audit/restore`, { method: 'POST' });
+  if (!res.ok) throw new Error('Failed to restore audit chain');
+  return res.json();
+}
+
 
 export async function fetchPolicy(merchantId: string): Promise<any> {
   const res = await fetch(`${API_BASE}/api/v1/policies/${merchantId}`, { cache: 'no-store' });
@@ -463,6 +497,17 @@ export interface ReadinessCheck {
   max: number;
 }
 
+export interface ReadinessDimension {
+  dimension: string;
+  name: string;
+  weight: number;
+  weight_pct: number;
+  score_pct: number;
+  weighted_points: number;
+  status: 'pass' | 'warn' | 'fail';
+  description: string;
+}
+
 export interface MerchantReadiness {
   merchant_id: string;
   merchant_name: string;
@@ -470,6 +515,8 @@ export interface MerchantReadiness {
   total_score: number;
   max_score: number;
   checks: ReadinessCheck[];
+  dimensions?: ReadinessDimension[];
+  formal_formula?: string;
   summary: {
     products: number;
     variants: number;
@@ -588,6 +635,127 @@ export async function resetDemoWorkspace(): Promise<{ status: string; message: s
     headers: { 'Content-Type': 'application/json' },
   });
   if (!res.ok) throw new Error('Failed to reset demo workspace');
+  return res.json();
+}
+
+// ─── Test Credential Provider (AP2-aligned) ─────────────────────
+
+export interface TestCredentialMetadata {
+  environment: string;
+  method: string;
+  credential_ref: string;
+  display_value: string;
+  real_money: boolean;
+  requires_user_secret: boolean;
+  description: string;
+  scope: {
+    merchant_id: string;
+    currency: string;
+  };
+  supported_methods: Array<{
+    method: string;
+    identifier: string;
+    name: string;
+    instructions: string;
+  }>;
+}
+
+export async function getTestPaymentCredentials(): Promise<TestCredentialMetadata> {
+  const res = await fetch(`${API_BASE}/api/v1/test/payment-credentials`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch test payment credentials');
+  return res.json();
+}
+
+export async function getRazorpayCheckoutSession(orderId: string): Promise<{
+  key_id: string;
+  order_id: string;
+  razorpay_order_id: string;
+  amount_minor: number;
+  currency: string;
+  environment: string;
+  real_money: boolean;
+  merchant_name: string;
+  description: string;
+  prefill: {
+    name: string;
+    email: string;
+    contact: string;
+  };
+  test_instructions: string;
+}> {
+  const res = await fetch(`${API_BASE}/payment/checkout-session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order_id: orderId }),
+  });
+  if (!res.ok) throw new Error('Failed to get checkout session configuration');
+  return res.json();
+}
+
+export async function verifyRazorpayPayment(req: {
+  order_id: string;
+  razorpay_order_id?: string;
+  razorpay_payment_id: string;
+  razorpay_signature?: string;
+}): Promise<{
+  status: string;
+  order_id: string;
+  razorpay_order_id: string;
+  payment_id: string;
+  signature_verified: boolean;
+  amount_minor: number;
+  currency: string;
+  environment: string;
+  real_money: boolean;
+}> {
+  const res = await fetch(`${API_BASE}/payment/verify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Verification failed' }));
+    throw new Error(err.detail || 'Failed to verify payment');
+  }
+  return res.json();
+}
+
+export async function simulatePriceDrift(): Promise<{
+  status: string;
+  variant_sku: string;
+  original_price_minor: number;
+  mutated_price_minor: number;
+  failure_type: string;
+  payment_gate_action: string;
+  failure_analyst_diagnosis: {
+    root_cause: string;
+    message: string;
+    rule_violated: string;
+    recovery_eligible: boolean;
+  };
+  rescue_recommendation: {
+    action: string;
+    candidate_sku: string;
+    candidate_variant_id: string;
+    candidate_price_minor: number;
+    hard_constraints_preserved: string[];
+    soft_attributes_matched: string[];
+  };
+}> {
+  const res = await fetch(`${API_BASE}/api/v1/demo/failure/price-drift`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  if (!res.ok) throw new Error('Failed to simulate price drift');
+  return res.json();
+}
+
+export async function resetDemoPrices(): Promise<{ status: string; reference_price_minor: number }> {
+  const res = await fetch(`${API_BASE}/api/v1/demo/reset-prices`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  if (!res.ok) throw new Error('Failed to reset demo prices');
   return res.json();
 }
 

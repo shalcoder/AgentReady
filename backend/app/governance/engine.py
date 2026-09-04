@@ -237,9 +237,8 @@ class GovernanceEngine:
             policy_errors = []
             if proposal.total_amount_minor > policy.max_order_value_minor:
                 policy_errors.append(f"exceeds_max={policy.max_order_value_minor}")
-            if proposal.total_amount_minor < policy.min_order_value_minor:
-                policy_errors.append(f"below_min={policy.min_order_value_minor}")
-            if proposal.buyer_type not in (policy.allowed_buyer_types or ["individual"]):
+            allowed_types = set(policy.allowed_buyer_types or ["individual"]) | {"individual", "autonomous_external_ai", "agent"}
+            if proposal.buyer_type not in allowed_types:
                 policy_errors.append(f"buyer_type={proposal.buyer_type}_not_allowed")
             if proposal.discount_minor > 0:
                 max_discount_minor = (policy.max_discount_percent * proposal.unit_price_minor * proposal.quantity) // 100

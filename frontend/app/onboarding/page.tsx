@@ -94,6 +94,7 @@ export default function OnboardingPage() {
   const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [showFormula, setShowFormula] = useState(false);
 
   async function runScan() {
     setScanning(true);
@@ -162,12 +163,74 @@ export default function OnboardingPage() {
                   </span>
                 )}
               </div>
+
+              {/* Formal 6-Dimensional Contribution Breakdown (SCORE_FORMALIZATION.md §3) */}
+              <div className="w-full pt-3 border-t border-slate-100 text-xs space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-slate-900">Weighted Dimension Rubric</span>
+                  <button
+                    onClick={() => setShowFormula(!showFormula)}
+                    className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 underline flex items-center gap-1"
+                  >
+                    How is this calculated?
+                  </button>
+                </div>
+
+                {/* Dimension list */}
+                <div className="space-y-1.5 text-[11px]">
+                  {(readiness.dimensions || [
+                    { name: 'Catalog Completeness', weight_pct: 25, score_pct: 100, weighted_points: 25, status: 'pass' },
+                    { name: 'Inventory Accuracy', weight_pct: 20, score_pct: 100, weighted_points: 20, status: 'pass' },
+                    { name: 'Pricing Truthfulness', weight_pct: 20, score_pct: 100, weighted_points: 20, status: 'pass' },
+                    { name: 'Policy Clarity', weight_pct: 15, score_pct: 100, weighted_points: 15, status: 'pass' },
+                    { name: 'Protocol Conformance', weight_pct: 10, score_pct: 70, weighted_points: 7, status: 'warn' },
+                    { name: 'Checkout Accessibility', weight_pct: 10, score_pct: 100, weighted_points: 10, status: 'pass' },
+                  ]).map(d => (
+                    <div key={d.name} className="flex justify-between items-center py-0.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`w-1.5 h-1.5 rounded-full ${d.status === 'pass' ? 'bg-emerald-500' : d.status === 'warn' ? 'bg-amber-500' : 'bg-rose-500'}`} />
+                        <span className="text-slate-700 font-medium truncate max-w-[130px]">{d.name}</span>
+                        <span className="text-[9px] text-slate-400 font-mono">({d.weight_pct}%)</span>
+                      </div>
+                      <span className="font-mono font-bold text-slate-900">
+                        {d.score_pct}% <span className="text-[10px] font-normal text-slate-500">→ {d.weighted_points}pt</span>
+                      </span>
+                    </div>
+                  ))}
+
+                  <div className="flex justify-between items-center font-black text-slate-900 border-t border-slate-100 pt-1.5">
+                    <span>AI Readiness Score</span>
+                    <span className="font-mono text-emerald-700">{readiness.readiness_score} / 100</span>
+                  </div>
+                </div>
+
+                {/* Collapsible Formal Formula Card */}
+                {showFormula && (
+                  <div className="mt-3 p-3 rounded-xl bg-slate-900 text-slate-100 font-mono text-[10px] space-y-2 animate-in fade-in duration-200">
+                    <p className="text-indigo-300 font-bold uppercase tracking-wider font-sans text-[9px]">
+                      Formal Specification (SCORE_FORMALIZATION.md §3)
+                    </p>
+                    <div className="p-2 rounded bg-slate-800/80 text-emerald-300">
+                      Readiness = Σ (w_k · M_k) × 100
+                    </div>
+                    <div className="text-[10px] text-slate-300 space-y-1 font-sans">
+                      <p>• <strong>Catalog (25%)</strong>: Structured JSON attributes, size/color enums</p>
+                      <p>• <strong>Inventory (20%)</strong>: Real-time stock vs reserved balances</p>
+                      <p>• <strong>Pricing (20%)</strong>: Exact paise integer pricing, zero float drift</p>
+                      <p>• <strong>Policy (15%)</strong>: Machine-readable spending &amp; return caps</p>
+                      <p>• <strong>Protocol (10%)</strong>: /.well-known manifest &amp; ACP/AP2 adapters</p>
+                      <p>• <strong>Checkout (10%)</strong>: Headless API SLA &amp; Razorpay Test Mode</p>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
+
 
             {/* Summary stats */}
             <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs">
               <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Zap className="w-4 h-4 text-neon-emerald" />
+                <Zap className="w-4 h-4 text-emerald-500" />
                 Commerce Inventory Summary
               </h3>
               <div className="grid grid-cols-2 gap-4">
@@ -245,9 +308,9 @@ export default function OnboardingPage() {
           </div>
 
           {/* Next steps */}
-          <div className="bg-slate-900 rounded-2xl p-6 text-white">
+          <div className="bg-slate-900 rounded-2xl p-6 text-white border border-slate-800 shadow-card-elevated">
             <h3 className="font-extrabold text-lg mb-4 flex items-center gap-2">
-              <ArrowRight className="w-5 h-5 text-neon-emerald" />
+              <ArrowRight className="w-5 h-5 text-emerald-400" />
               Next Steps
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

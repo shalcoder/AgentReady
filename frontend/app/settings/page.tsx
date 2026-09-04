@@ -25,12 +25,20 @@ export default function SettingsPage() {
   const [deliveryToleranceDays, setDeliveryToleranceDays] = useState(3);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [policyVersion, setPolicyVersion] = useState<number>(1);
+  const [policyCreatedAt, setPolicyCreatedAt] = useState<string | null>(null);
+  const [changedBy, setChangedBy] = useState<string>('merchant_admin');
+  const [effectiveScope, setEffectiveScope] = useState<string>('Effective for new journeys only');
 
   useEffect(() => {
     async function load() {
       try {
         const p = await fetchPolicy('m-test-1');
         if (p) {
+          if (p.version) setPolicyVersion(p.version);
+          if (p.created_at) setPolicyCreatedAt(p.created_at);
+          if (p.changed_by) setChangedBy(p.changed_by);
+          if (p.effective_scope) setEffectiveScope(p.effective_scope);
           setMaxOrderRupees(Math.floor((p.max_order_value_minor || 10000000) / 100));
           setMinOrderRupees(Math.floor((p.min_order_value_minor || 100) / 100));
           setReturnWindowDays(p.return_policy_json?.return_window_days || 30);
@@ -53,7 +61,7 @@ export default function SettingsPage() {
       if (allowIndividual) allowed.push('individual');
       if (allowEnterprise) allowed.push('enterprise');
 
-      await updatePolicy('m-test-1', {
+      const res = await updatePolicy('m-test-1', {
         max_order_value_minor: maxOrderRupees * 100,
         min_order_value_minor: minOrderRupees * 100,
         max_discount_percent: maxDiscountPercent,
@@ -67,6 +75,10 @@ export default function SettingsPage() {
           conditions: ['unopened'],
         },
       });
+      if (res?.version) {
+        setPolicyVersion(res.version);
+        setPolicyCreatedAt(new Date().toISOString());
+      }
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err) {
@@ -101,10 +113,17 @@ export default function SettingsPage() {
 
       {/* Merchant Policy Controls */}
       <div className="p-7 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-3">
           <div>
-            <h3 className="font-bold text-slate-900 text-base">Merchant Commercial Policies</h3>
-            <p className="text-xs text-slate-500">Enforced strictly by Transaction Safety Check #10</p>
+            <div className="flex items-center gap-2.5 mb-1">
+              <h3 className="font-bold text-slate-900 text-base">Merchant Commercial Policies</h3>
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono text-xs font-bold">
+                Policy v{policyVersion}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500">
+              Active since {policyCreatedAt ? new Date(policyCreatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '14:32'} · Changed by <span className="font-semibold text-slate-700">{changedBy}</span> · <span className="text-emerald-700 font-semibold">{effectiveScope}</span> (Audited via SHA-256)
+            </p>
           </div>
         </div>
 

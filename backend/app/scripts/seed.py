@@ -483,25 +483,14 @@ async def _seed_demo_audit_events(db: AsyncSession) -> None:
         },
     ]
 
-    previous_hash = "GENESIS_0000000000000000"
-    for i, evt_data in enumerate(demo_events):
-        seq.last_sequence += 1
-
-        # Compute hash chain
-        hash_payload = f"{evt_data['event_type']}:{evt_data['actor']}:{json.dumps(evt_data['payload'])}:{previous_hash}"
-        event_hash = hashlib.sha256(hash_payload.encode()).hexdigest()
-
-        event = AuditEvent(
-            sequence=seq.last_sequence,
+    from app.audit.service import AuditService
+    audit = AuditService(db)
+    for evt_data in demo_events:
+        await audit.record(
             event_type=evt_data["event_type"],
             actor=evt_data["actor"],
-            payload_json=evt_data["payload"],
-            previous_hash=previous_hash if i > 0 else None,
-            event_hash=event_hash,
-            created_at=datetime.now(timezone.utc) - timedelta(minutes=30 - i * 5),
+            payload=evt_data["payload"],
         )
-        db.add(event)
-        previous_hash = event_hash
 
     await db.flush()
     logger.info("seeded_demo_audit_events count=%d", len(demo_events))

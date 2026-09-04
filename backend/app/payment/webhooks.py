@@ -80,9 +80,11 @@ async def handle_razorpay_webhook(
     event_type = event_data.get("event", "")
     event_payload = event_data.get("payload", {})
 
-    # Extract provider_event_id — use payment.entity.id or order.entity.id
+    # Extract provider_event_id — prioritize x-razorpay-event-id header per Razorpay documentation
     provider_event_id = (
-        event_payload.get("payment", {}).get("entity", {}).get("id")
+        request.headers.get("x-razorpay-event-id")
+        or request.headers.get("X-Razorpay-Event-Id")
+        or event_payload.get("payment", {}).get("entity", {}).get("id")
         or event_payload.get("order", {}).get("entity", {}).get("id")
         or event_data.get("id", "")
         or signature[:40]  # fallback
