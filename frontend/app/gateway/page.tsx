@@ -243,7 +243,7 @@ export default function GatewayPage() {
     { name: '04 Policy Check', method: 'GET', endpoint: '/api/v1/policies/{merchant_id}', desc: 'Reading merchant spending caps, return window & substitution rules' },
     { name: '05 Spend Authorization', method: 'POST', endpoint: '/api/v1/authorizations', desc: 'Issuing bounded spending authorization token (Max ₹6,000.00)' },
     { name: '06 Governance Evaluation', method: 'POST', endpoint: '/api/v1/checkout/propose', desc: 'Executing 12 Deterministic Transaction Safety Checks' },
-    { name: '07 Headless Checkout', method: 'POST', endpoint: '/api/v1/checkout/execute', desc: 'Calling Razorpay Test Gateway (₹0 real money)' },
+    { name: '07 Razorpay Test Checkout', method: 'POST', endpoint: '/api/v1/checkout/execute', desc: 'Executing Razorpay Test Mode Order settlement (₹0 real money)' },
     { name: '08 Hash-Chain Audit', method: 'GET', endpoint: '/api/v1/audit/verify', desc: 'Verifying sequential SHA-256 audit ledger integrity' },
   ];
 

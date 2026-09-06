@@ -111,6 +111,66 @@ export default function SettingsPage() {
         </p>
       </div>
 
+      {/* Executive Operational Policy Bounds Card */}
+      <div className="p-6 rounded-2xl bg-slate-900 text-white shadow-sm space-y-4 border border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-bold">
+              Current Deterministic Constraints (Policy v{policyVersion})
+            </span>
+            <h3 className="text-base font-extrabold text-white mt-0.5">
+              Active Commercial Operational Bounds
+            </h3>
+          </div>
+          <span className="self-start sm:self-auto text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/70 border border-emerald-800/40 px-3 py-1 rounded-full">
+            ENFORCED ON EVERY AI TRANSACTION
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+          <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
+            <span className="text-[10px] text-slate-400 uppercase font-semibold block">Max Purchase</span>
+            <span className="text-base font-black font-mono text-white mt-1 block">
+              ₹{maxOrderRupees.toLocaleString('en-IN')}
+            </span>
+            <span className="text-[9px] text-slate-400 block mt-0.5">Ceiling cap</span>
+          </div>
+          <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
+            <span className="text-[10px] text-slate-400 uppercase font-semibold block">Max Discount</span>
+            <span className="text-base font-black font-mono text-white mt-1 block">
+              {maxDiscountPercent}%
+            </span>
+            <span className="text-[9px] text-slate-400 block mt-0.5">Promotion limit</span>
+          </div>
+          <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
+            <span className="text-[10px] text-slate-400 uppercase font-semibold block">Return Window</span>
+            <span className="text-base font-black font-mono text-white mt-1 block">
+              {returnWindowDays} Days
+            </span>
+            <span className="text-[9px] text-slate-400 block mt-0.5">Unopened items</span>
+          </div>
+          <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
+            <span className="text-[10px] text-slate-400 uppercase font-semibold block">Price Tolerance</span>
+            <span className="text-base font-black font-mono text-white mt-1 block">
+              ±{maxPriceDeltaPct}%
+            </span>
+            <span className="text-[9px] text-slate-400 block mt-0.5">Drift guard</span>
+          </div>
+          <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
+            <span className="text-[10px] text-slate-400 uppercase font-semibold block">Delivery Tolerance</span>
+            <span className="text-base font-black font-mono text-white mt-1 block">
+              {deliveryToleranceDays} Days
+            </span>
+            <span className="text-[9px] text-slate-400 block mt-0.5">SLA buffer</span>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-slate-400 leading-relaxed text-center font-medium pt-1">
+          These constraints govern every autonomous transaction proposal at the Governance Gate before payment execution.
+          An AI buyer agent cannot bypass or negotiate beyond these limits under any circumstances.
+        </p>
+      </div>
+
       {/* Merchant Policy Controls */}
       <div className="p-7 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 gap-3">

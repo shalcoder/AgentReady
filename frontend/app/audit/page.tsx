@@ -23,7 +23,7 @@ export default function AuditPage() {
     setLoading(true);
     try {
       const [data, verifyRes] = await Promise.all([
-        fetchAuditEvents(100),
+        fetchAuditEvents(500),
         verifyAuditChain().catch(() => null),
       ]);
       setEvents(data.events || []);
@@ -60,7 +60,7 @@ export default function AuditPage() {
       await tamperAuditChain();
       const res = await verifyAuditChain();
       setVerificationResult(res);
-      const data = await fetchAuditEvents(100);
+      const data = await fetchAuditEvents(500);
       setEvents(data.events || []);
     } catch (err) {
       console.error(err);
@@ -76,7 +76,7 @@ export default function AuditPage() {
       await restoreAuditChain();
       const res = await verifyAuditChain();
       setVerificationResult(res);
-      const data = await fetchAuditEvents(100);
+      const data = await fetchAuditEvents(500);
       setEvents(data.events || []);
     } catch (err) {
       console.error(err);
@@ -257,7 +257,9 @@ export default function AuditPage() {
       {/* Hash Chained Event Timeline */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-slate-900 text-base">Event Chain — {events.length} Audit Events</h3>
+          <h3 className="font-bold text-slate-900 text-base">
+            Event Chain — {verificationResult?.total_events ?? events.length} Audit Events
+          </h3>
           <span className="text-xs text-slate-500 font-mono">Sequential SHA-256 append-only ledger</span>
         </div>
 

@@ -76,6 +76,8 @@ export interface Journey {
   completed_at: string | null;
   latency_ms: number | null;
   intent: any;
+  order_amount_minor?: number | null;
+  razorpay_order_id?: string | null;
 }
 
 export interface Decision {

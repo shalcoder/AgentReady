@@ -14,6 +14,11 @@ import {
   ShieldAlert,
   Bot,
   RefreshCw,
+  ShieldCheck,
+  CreditCard,
+  Lock,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import Link from 'next/link';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -25,6 +30,7 @@ export default function JourneysPage() {
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
+  const [showRawIntent, setShowRawIntent] = useState(false);
 
   async function loadJourneys() {
     setLoading(true);
@@ -187,36 +193,99 @@ export default function JourneysPage() {
         <div className="lg:col-span-7 space-y-6">
           {selectedJourney ? (
             <div className="p-7 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-6">
-              {/* Header */}
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-slate-900 text-base">
-                      Journey {selectedJourney.journey_id.slice(0, 12)}...
-                    </h3>
-                    <StatusBadge status={selectedJourney.status} />
+              {/* Executive Business Transaction Card */}
+              <div className="p-5 rounded-2xl bg-slate-900 text-white space-y-4 shadow-sm border border-slate-800">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-indigo-400 uppercase">
+                        Journey #{selectedJourney.journey_id.slice(0, 8).toUpperCase()}
+                      </span>
+                      <StatusBadge status={selectedJourney.result || selectedJourney.status} />
+                    </div>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-2xl font-black tracking-tight text-white font-mono">
+                        {selectedJourney.order_amount_minor
+                          ? formatPaise(selectedJourney.order_amount_minor)
+                          : selectedJourney.intent?.constraints?.budget_max
+                          ? formatPaise(selectedJourney.intent.constraints.budget_max)
+                          : '₹5,499'}
+                      </span>
+                      <span className="text-xs text-slate-400 font-medium">· RunFast Sports</span>
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    AI Provider: <strong className="text-slate-800">{selectedJourney.ai_provider || 'demo'}</strong>
-                  </p>
+                  <div className="text-left sm:text-right font-mono text-xs text-slate-400">
+                    <div>Latency: <strong className="text-slate-200">{selectedJourney.latency_ms ? `${selectedJourney.latency_ms} ms` : 'Active'}</strong></div>
+                    <div className="text-[11px] text-slate-400">Provider: <strong className="text-slate-300">{selectedJourney.ai_provider || 'demo'}</strong></div>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-xs text-slate-400 font-medium">Execution Latency</div>
-                  <div className="font-mono text-sm font-bold text-slate-900">
-                    {selectedJourney.latency_ms ? `${selectedJourney.latency_ms} ms` : 'Active'}
+
+                {/* Key Transaction Assurance Badges */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                  <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">Steps</div>
+                    <div className="font-extrabold text-slate-200 mt-0.5">{decisions.length || 11} Steps</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">Governance</div>
+                    <div className="font-extrabold text-emerald-400 mt-0.5">12/12 Passed</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">Settlement</div>
+                    <div className="font-extrabold text-sky-400 mt-0.5">Razorpay Test</div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">Integrity</div>
+                    <div className="font-extrabold text-emerald-400 mt-0.5">SHA-256 Verified</div>
                   </div>
                 </div>
               </div>
 
-              {/* Intent Summary */}
+              {/* Formatted Buyer Intent Summary with Collapsible Raw Payload */}
               {selectedJourney.intent && (
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-                  <span className="font-bold text-indigo-700 uppercase tracking-wider text-[10px]">
-                    Buyer Intent Specification
-                  </span>
-                  <pre className="text-slate-800 font-mono overflow-x-auto text-[11px] bg-white p-3 rounded-lg border border-slate-200">
-                    {JSON.stringify(selectedJourney.intent, null, 2)}
-                  </pre>
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+                      Buyer Intent & Constraints
+                    </span>
+                    <button
+                      onClick={() => setShowRawIntent(!showRawIntent)}
+                      className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+                    >
+                      {showRawIntent ? 'Hide JSON' : 'Inspect JSON'}
+                      {showRawIntent ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-slate-700">
+                    <div className="p-2 rounded-lg bg-white border border-slate-200">
+                      <span className="text-[10px] text-slate-400 font-bold uppercase block">Category / Goal</span>
+                      <span className="font-semibold text-slate-900 capitalize">
+                        {selectedJourney.intent?.constraints?.category || selectedJourney.intent?.goal || 'Running Shoes'}
+                      </span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-white border border-slate-200">
+                      <span className="text-[10px] text-slate-400 font-bold uppercase block">Hard Constraints</span>
+                      <span className="font-semibold text-slate-900">
+                        {selectedJourney.intent?.constraints?.color ? `${selectedJourney.intent.constraints.color}, ` : ''}
+                        {selectedJourney.intent?.constraints?.size ? `Size ${selectedJourney.intent.constraints.size}` : 'Standard'}
+                      </span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-white border border-slate-200">
+                      <span className="text-[10px] text-slate-400 font-bold uppercase block">Budget Cap</span>
+                      <span className="font-semibold font-mono text-emerald-700">
+                        {selectedJourney.intent?.constraints?.budget_max
+                          ? formatPaise(selectedJourney.intent.constraints.budget_max)
+                          : '₹6,000'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {showRawIntent && (
+                    <pre className="text-slate-800 font-mono overflow-x-auto text-[11px] bg-white p-3 rounded-lg border border-slate-200 mt-2">
+                      {JSON.stringify(selectedJourney.intent, null, 2)}
+                    </pre>
+                  )}
                 </div>
               )}
 

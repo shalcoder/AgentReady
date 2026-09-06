@@ -1269,23 +1269,58 @@ export default function BuyerLabPage() {
             </div>
 
             {/* Section 2: Governance Engine Invariants */}
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   <span className="text-xs font-bold text-slate-800">Governance Shield</span>
                 </div>
-                <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
                   governanceResult?.decision === 'ALLOW'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 shadow-2xs'
                     : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}>
-                  {governanceResult?.decision === 'ALLOW' ? '12 / 12 PASS' : '12 CHECKS READY'}
+                  {governanceResult?.decision === 'ALLOW' ? '12 / 12 PASS' : '12 INVARIANTS ARMED'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 leading-snug">
-                Pre-payment checks for price drift, atomic stock locks, spending caps, and idempotency.
-              </p>
+
+              {governanceResult?.decision === 'ALLOW' ? (
+                <div className="pt-2 border-t border-slate-200/70 space-y-1.5">
+                  <div className="text-[10px] font-mono font-bold text-emerald-800 uppercase tracking-wider">
+                    12/12 Invariants Verified Deterministically:
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700">
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span className="truncate">Price unchanged</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span className="truncate">Stock reserved</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span className="truncate">Currency consistent</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span className="truncate">Under spend ceiling</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span className="truncate">Authorization valid</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 font-medium">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span className="truncate">Policy bounds met</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[11px] text-slate-500 leading-snug">
+                  Deterministic pre-payment verification for price drift, atomic stock locks, spend ceiling, and idempotency.
+                </p>
+              )}
             </div>
 
             {/* Section 3: Razorpay Execution Evidence */}

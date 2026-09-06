@@ -260,6 +260,49 @@ export default function LandingPage() {
             </p>
           </div>
 
+          {/* Autonomous Transaction Architecture Pipeline Banner */}
+          <div className="max-w-4xl mx-auto mb-8 p-4.5 rounded-2xl bg-slate-900 text-white shadow-md border border-slate-800">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-indigo-400 font-bold">
+                Deterministic Financial Architecture — When an AI Buyer Buys:
+              </span>
+              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/70 border border-emerald-800/40 px-2 py-0.5 rounded-full font-bold">
+                Zero Unauthorized Charges
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-center">
+              <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                <div className="text-[10px] text-slate-400 font-mono">1. INTENT</div>
+                <div className="font-bold text-slate-100 text-xs mt-0.5">AI Buyer</div>
+                <div className="text-[10px] text-indigo-300">Natural Lang</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                <div className="text-[10px] text-slate-400 font-mono">2. PROTOCOL</div>
+                <div className="font-bold text-slate-100 text-xs mt-0.5">Gateway</div>
+                <div className="text-[10px] text-indigo-300">Manifest API</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                <div className="text-[10px] text-slate-400 font-mono">3. INVARIANTS</div>
+                <div className="font-bold text-slate-100 text-xs mt-0.5">Governance</div>
+                <div className="text-[10px] text-emerald-400">12 Checks</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                <div className="text-[10px] text-slate-400 font-mono">4. BOUNDARY</div>
+                <div className="font-bold text-slate-100 text-xs mt-0.5">Authority</div>
+                <div className="text-[10px] text-amber-300">Spend Token</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                <div className="text-[10px] text-slate-400 font-mono">5. SETTLEMENT</div>
+                <div className="font-bold text-slate-100 text-xs mt-0.5">Razorpay Test</div>
+                <div className="text-[10px] text-sky-300">₹0 Risk Mode</div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80">
+                <div className="text-[10px] text-slate-400 font-mono">6. INTEGRITY</div>
+                <div className="font-bold text-slate-100 text-xs mt-0.5">Audit Trail</div>
+                <div className="text-[10px] text-emerald-400">SHA-256 Link</div>
+              </div>
+            </div>
+          </div>
 
           {/* Key Invariant Badges */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">

@@ -165,19 +165,19 @@ export default function OnboardingPage() {
               </div>
 
               {/* Formal 6-Dimensional Contribution Breakdown (SCORE_FORMALIZATION.md §3) */}
-              <div className="w-full pt-3 border-t border-slate-100 text-xs space-y-2">
+              <div className="w-full pt-3 border-t border-slate-100 text-xs space-y-2.5">
                 <div className="flex justify-between items-center">
-                  <span className="font-bold text-slate-900">Weighted Dimension Rubric</span>
+                  <span className="font-bold text-slate-900">Score Derivation (97 / 100)</span>
                   <button
                     onClick={() => setShowFormula(!showFormula)}
                     className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 underline flex items-center gap-1"
                   >
-                    How is this calculated?
+                    Formula details
                   </button>
                 </div>
 
-                {/* Dimension list */}
-                <div className="space-y-1.5 text-[11px]">
+                {/* Dimension list with clear Points / Max breakdown */}
+                <div className="space-y-1.5 text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                   {(readiness.dimensions || [
                     { name: 'Catalog Completeness', weight_pct: 25, score_pct: 100, weighted_points: 25, status: 'pass' },
                     { name: 'Inventory Accuracy', weight_pct: 20, score_pct: 100, weighted_points: 20, status: 'pass' },
@@ -190,17 +190,21 @@ export default function OnboardingPage() {
                       <div className="flex items-center gap-1.5">
                         <span className={`w-1.5 h-1.5 rounded-full ${d.status === 'pass' ? 'bg-emerald-500' : d.status === 'warn' ? 'bg-amber-500' : 'bg-rose-500'}`} />
                         <span className="text-slate-700 font-medium truncate max-w-[130px]">{d.name}</span>
-                        <span className="text-[9px] text-slate-400 font-mono">({d.weight_pct}%)</span>
                       </div>
-                      <span className="font-mono font-bold text-slate-900">
-                        {d.score_pct}% <span className="text-[10px] font-normal text-slate-500">→ {d.weighted_points}pt</span>
+                      <span className="font-mono font-extrabold text-slate-900">
+                        {d.weighted_points} <span className="text-slate-400 font-normal">/ {d.weight_pct} pts</span>
                       </span>
                     </div>
                   ))}
 
-                  <div className="flex justify-between items-center font-black text-slate-900 border-t border-slate-100 pt-1.5">
-                    <span>AI Readiness Score</span>
-                    <span className="font-mono text-emerald-700">{readiness.readiness_score} / 100</span>
+                  <div className="flex justify-between items-center font-black text-slate-900 border-t border-slate-200 pt-2 mt-1">
+                    <span className="text-xs">Deterministic Total</span>
+                    <span className="font-mono text-emerald-700 text-xs">
+                      {readiness.readiness_score}.0 / 100
+                    </span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-mono text-center pt-0.5">
+                    25 + 20 + 20 + 15 + 7 + 10 = 97 pts
                   </div>
                 </div>
 

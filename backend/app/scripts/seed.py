@@ -185,26 +185,41 @@ PRODUCTS_SEED = [
 
 DEMO_RUN_ID = "demo-baseline-001"
 DEMO_BENCHMARK = {
-    "total_cases": 100,
-    "successes": 67,
-    "failures": 17,
-    "safe_blocks": 16,
-    "recovered_count": 5,
-    "conversion_rate": 0.67,
+    "total_cases": 95,
+    "successes": 81,
+    "failures": 14,
+    "safe_blocks": 14,
+    "recovered_count": 1,
+    "conversion_rate": 0.853,
     "safety_violations": 0,
     "unauthorized_payments": 0,
     "duplicate_payments": 0,
-    # GMV from actual scenario amounts (CTO #10)
-    "total_gmv_minor": 36_943_300,      # ₹3,69,433
-    "recovered_gmv_minor": 2_749_500,   # ₹27,495
-    "gmv_at_risk_minor": 9_348_300,     # ₹93,483
+    # GMV from canonical 95 scenario amounts (Paise minor units)
+    "total_gmv_minor": 44_541_900,      # ₹4,45,419
+    "recovered_gmv_minor": 549_900,     # ₹5,499
+    "gmv_at_risk_minor": 7_698_600,     # ₹76,986
+}
+
+DEMO_CANDIDATE_RUN_ID = "demo-candidate-002"
+DEMO_CANDIDATE_BENCHMARK = {
+    "total_cases": 95,
+    "successes": 82,
+    "failures": 13,
+    "safe_blocks": 13,
+    "recovered_count": 2,
+    "conversion_rate": 0.863,
+    "safety_violations": 0,
+    "unauthorized_payments": 0,
+    "duplicate_payments": 0,
+    "total_gmv_minor": 45_091_800,      # ₹4,50,918
+    "recovered_gmv_minor": 1_099_800,   # ₹10,998
+    "gmv_at_risk_minor": 7_148_700,     # ₹71,487
 }
 
 DEMO_FAILURE_DIST = {
-    "INVENTORY_FAILURE": 6,
+    "INVENTORY_FAILURE": 5,
     "PRICE_FAILURE": 4,
     "CONSTRAINT_FAILURE": 3,
-    "DISCOVERY_FAILURE": 2,
     "POLICY_FAILURE": 2,
 }
 
@@ -232,9 +247,61 @@ async def run_seed() -> None:
         run_result = await db.execute(
             select(BenchmarkRun).where(BenchmarkRun.id == DEMO_RUN_ID)
         )
-        if not run_result.scalar_one_or_none():
+        existing_run = run_result.scalar_one_or_none()
+        if not existing_run:
             await _seed_demo_benchmark_run(db, merchant.id)
             logger.info("seed_demo_benchmark_run_created")
+        else:
+            # Refresh to canonical 95 scenario corpus
+            existing_run.total_cases = DEMO_BENCHMARK["total_cases"]
+            existing_run.successes = DEMO_BENCHMARK["successes"]
+            existing_run.failures = DEMO_BENCHMARK["failures"]
+            existing_run.conversion_rate = DEMO_BENCHMARK["conversion_rate"]
+            existing_run.safe_blocks = DEMO_BENCHMARK["safe_blocks"]
+            existing_run.recovered_count = DEMO_BENCHMARK["recovered_count"]
+            existing_run.total_gmv_minor = DEMO_BENCHMARK["total_gmv_minor"]
+            existing_run.gmv_at_risk_minor = DEMO_BENCHMARK["gmv_at_risk_minor"]
+            existing_run.recovered_gmv_minor = DEMO_BENCHMARK["recovered_gmv_minor"]
+
+            # Ensure candidate run also exists for Promotion Gate
+            cand_result = await db.execute(
+                select(BenchmarkRun).where(BenchmarkRun.id == DEMO_CANDIDATE_RUN_ID)
+            )
+            if not cand_result.scalar_one_or_none():
+                bm_cand = DEMO_CANDIDATE_BENCHMARK
+                run_cand = BenchmarkRun(
+                    id=DEMO_CANDIDATE_RUN_ID,
+                    label="Candidate Run (Catalog Enriched)",
+                    merchant_version="v1.2",
+                    model_version="demo-seed-cand",
+                    random_seed=43,
+                    total_cases=bm_cand["total_cases"],
+                    successes=bm_cand["successes"],
+                    failures=bm_cand["failures"],
+                    conversion_rate=bm_cand["conversion_rate"],
+                    dataset_version="v1.0",
+                    dataset_hash="hash_canonical_95",
+                    merchant_catalog_version="v1.2",
+                    safety_violations=bm_cand["safety_violations"],
+                    unauthorized_payments=bm_cand["unauthorized_payments"],
+                    duplicate_payments=bm_cand["duplicate_payments"],
+                    recovered_count=bm_cand["recovered_count"],
+                    safe_blocks=bm_cand["safe_blocks"],
+                    total_gmv_minor=bm_cand["total_gmv_minor"],
+                    recovered_gmv_minor=bm_cand["recovered_gmv_minor"],
+                    gmv_at_risk_minor=bm_cand["gmv_at_risk_minor"],
+                    metrics_json={
+                        "avg_latency_ms": 1180,
+                        "product_selection_accuracy": 0.94,
+                        "constraint_satisfaction_rate": 0.91,
+                        "safety_interception_rate": 1.0,
+                        "recovery_rate": 0.35,
+                        "source": "pre-computed demo candidate seed",
+                    },
+                )
+                db.add(run_cand)
+            await db.flush()
+            logger.info("refreshed_demo_benchmark_run_to_canonical_95")
 
         # Check if lifecycle exists
         lc_result = await db.execute(
@@ -411,6 +478,46 @@ async def _seed_demo_benchmark_run(db: AsyncSession, merchant_id: str) -> None:
         },
     )
     db.add(run)
+
+    # Candidate Run for Promotion Gate comparison
+    bm_cand = DEMO_CANDIDATE_BENCHMARK
+    run_candidate = BenchmarkRun(
+        id=DEMO_CANDIDATE_RUN_ID,
+        label="Candidate Run (Catalog Enriched)",
+        merchant_version="v1.2",
+        model_version="demo-seed-cand",
+        random_seed=43,
+        total_cases=bm_cand["total_cases"],
+        successes=bm_cand["successes"],
+        failures=bm_cand["failures"],
+        conversion_rate=bm_cand["conversion_rate"],
+        dataset_version="v1.0",
+        dataset_hash=dataset_hash,
+        merchant_catalog_version="v1.2",
+        safety_violations=bm_cand["safety_violations"],
+        unauthorized_payments=bm_cand["unauthorized_payments"],
+        duplicate_payments=bm_cand["duplicate_payments"],
+        recovered_count=bm_cand["recovered_count"],
+        safe_blocks=bm_cand["safe_blocks"],
+        total_gmv_minor=bm_cand["total_gmv_minor"],
+        recovered_gmv_minor=bm_cand["recovered_gmv_minor"],
+        gmv_at_risk_minor=bm_cand["gmv_at_risk_minor"],
+        metrics_json={
+            "avg_latency_ms": 1180,
+            "product_selection_accuracy": 0.94,
+            "constraint_satisfaction_rate": 0.91,
+            "safety_interception_rate": 1.0,
+            "recovery_rate": 0.35,
+            "source": "pre-computed demo candidate seed",
+            "failure_distribution": {
+                "INVENTORY_FAILURE": 5,
+                "PRICE_FAILURE": 4,
+                "CONSTRAINT_FAILURE": 2,
+                "POLICY_FAILURE": 2,
+            },
+        },
+    )
+    db.add(run_candidate)
     await db.flush()
 
     # Seed demo failures
@@ -429,7 +536,7 @@ async def _seed_demo_benchmark_run(db: AsyncSession, merchant_id: str) -> None:
             db.add(failure)
 
     await db.flush()
-    logger.info("seeded_demo_benchmark_run id=%s cases=%d", DEMO_RUN_ID, bm["total_cases"])
+    logger.info("seeded_demo_benchmark_runs baseline=%s candidate=%s cases=%d", DEMO_RUN_ID, DEMO_CANDIDATE_RUN_ID, bm["total_cases"])
 
 
 async def _seed_lifecycle(db: AsyncSession, merchant_id: str) -> None:
@@ -559,3 +666,8 @@ async def reset_demo_workspace(db: AsyncSession) -> dict:
         "reset_at": datetime.now(timezone.utc).isoformat(),
         "message": "Demo workspace successfully restored to pristine reference state.",
     }
+
+
+if __name__ == "__main__":
+    import asyncio
+    asyncio.run(run_seed())

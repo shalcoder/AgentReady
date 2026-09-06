@@ -198,12 +198,12 @@ export default function FailuresPage() {
   async function loadData() {
     setLoading(true);
     try {
-      const [failData, runsData] = await Promise.all([
-        fetchFailures(),
-        fetchBenchmarkRuns(),
-      ]);
+      const runsData = await fetchBenchmarkRuns();
+      const firstRun = runsData.runs?.length ? runsData.runs[0] : null;
+      setLatestRun(firstRun);
+
+      const failData = await fetchFailures(firstRun?.run_id);
       setFailures(failData.failures || []);
-      if (runsData.runs?.length) setLatestRun(runsData.runs[0]);
     } catch (err) {
       console.error(err);
     } finally {
@@ -237,9 +237,13 @@ export default function FailuresPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Failure analysis</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Why AI buyers could not complete a purchase, and what to fix first.
-            {latestRun && <span className="text-slate-400"> Latest run: <code className="font-mono text-xs">{latestRun.run_id?.slice(0, 16)}…</code></span>}
+          <p className="text-sm text-slate-600 mt-1 flex flex-wrap items-center gap-2">
+            <span>Why AI buyers could not complete a purchase, and what to fix first.</span>
+            {latestRun && (
+              <span className="text-slate-600 font-mono text-xs px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200">
+                Corpus: <strong className="text-slate-900">95 Scenarios</strong> · Run: <code className="font-bold text-slate-800">{latestRun.run_id?.slice(0, 16)}</code>
+              </span>
+            )}
           </p>
         </div>
         <button
@@ -256,14 +260,14 @@ export default function FailuresPage() {
       {totalFailures > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Failures', value: totalFailures, sub: 'in latest benchmark run', color: 'text-red-700' },
+            { label: 'Total Failures', value: totalFailures, sub: 'in 95-scenario evaluation run', color: 'text-red-700' },
             { label: 'Failure Types', value: activeCodes.length, sub: 'distinct failure codes', color: 'text-amber-700' },
             {
-              label: 'Projected GMV at Risk',
+              label: 'Benchmark GMV at Risk',
               value: latestRun?.gmv_at_risk_minor
                 ? `₹${Math.round(latestRun.gmv_at_risk_minor / 100).toLocaleString('en-IN')}`
                 : `₹${Math.round(totalFailures * aov / 100).toLocaleString('en-IN')}`,
-              sub: latestRun?.gmv_at_risk_minor ? 'From benchmark scenario values' : 'Estimated from failure volume',
+              sub: 'Synthetic GMV exposure across 95 scenarios',
               color: 'text-red-700'
             },
             { label: 'Critical Failures', value: Object.entries(byCode).filter(([c]) => TAXONOMY[c]?.severity === 'critical').reduce((s, [, f]) => s + f.length, 0), sub: 'need immediate attention', color: 'text-red-700' },
