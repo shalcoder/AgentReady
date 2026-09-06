@@ -181,38 +181,82 @@ export default function RescuePage() {
         </div>
       </div>
 
-      {/* Recovery Definition */}
-      <div className="bg-gradient-to-br from-blue-50 to-slate-50 rounded-2xl border border-blue-200 p-6">
-        <h3 className="text-base font-bold text-blue-900 mb-3">
-          Precise RECOVERED Definition
-        </h3>
-        <p className="text-sm text-blue-800 mb-3">
-          A journey is <strong>RECOVERED</strong> only if <em>all</em> of these are true:
-        </p>
-        <ol className="space-y-1.5 text-sm text-blue-700 list-decimal list-inside">
-          <li>Initial purchase attempt <strong>failed</strong></li>
-          <li>Rescue was <strong>triggered</strong> within attempt budget</li>
-          <li>Rescue produced a <strong>valid alternative proposal</strong></li>
-          <li>Governance <strong>passed</strong> on the alternative</li>
-          <li>Transaction <strong>completed</strong> (or would complete in test mode)</li>
-        </ol>
-        <p className="text-xs text-blue-500 mt-3">
-          Finding an alternative alone does NOT count as recovered. This prevents metric inflation.
-        </p>
+      {/* Recovery Verification Standards */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">
+              Recovery Verification Standard
+            </h3>
+            <p className="text-xs text-slate-500">Zero-inflation settlement criteria for rescued transactions</p>
+          </div>
+          <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold">
+            Strict Governance Audit
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="font-bold text-slate-400 block mb-1">STEP 1</span>
+            <span className="font-semibold text-slate-800">Initial Failure</span>
+            <p className="text-[11px] text-slate-500 mt-1">Transaction encounters stock or price drift</p>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="font-bold text-slate-400 block mb-1">STEP 2</span>
+            <span className="font-semibold text-slate-800">Attempt Quota</span>
+            <p className="text-[11px] text-slate-500 mt-1">Within merchant retry budget (Max 2)</p>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="font-bold text-slate-400 block mb-1">STEP 3</span>
+            <span className="font-semibold text-slate-800">Alternative Match</span>
+            <p className="text-[11px] text-slate-500 mt-1">Surfaces compliant substitution candidate</p>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="font-bold text-slate-400 block mb-1">STEP 4</span>
+            <span className="font-semibold text-slate-800">Policy Gate</span>
+            <p className="text-[11px] text-slate-500 mt-1">12 deterministic checks re-validated</p>
+          </div>
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <span className="font-bold text-emerald-600 block mb-1">STEP 5</span>
+            <span className="font-semibold text-emerald-900">Settlement Lock</span>
+            <p className="text-[11px] text-emerald-700 mt-1">Order created &amp; verified in test mode</p>
+          </div>
+        </div>
       </div>
 
-      {/* Rescue Objective Function */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6">
-        <h3 className="text-base font-bold text-slate-900 mb-3">Rescue Objective Function</h3>
-        <div className="bg-slate-50 rounded-xl p-4 font-mono text-sm text-slate-700">
-          <div className="text-slate-500 text-xs mb-2"># Hard constraints are binary filters (not scored)</div>
-          <div>rescue_score = (</div>
-          <div className="pl-4">constraint_match × 0.30</div>
-          <div className="pl-4">+ price_similarity × 0.30</div>
-          <div className="pl-4">+ color_match × 0.20</div>
-          <div className="pl-4">+ category_match × 0.20</div>
-          <div>)</div>
-          <div className="mt-2 text-xs text-slate-500"># Select highest-scoring valid candidate</div>
+      {/* Candidate Scoring Model */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">Candidate Scoring Model</h3>
+            <p className="text-xs text-slate-500">Multi-attribute ranking function for safe alternatives</p>
+          </div>
+          <span className="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+            Linear Weight Model
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="text-slate-500 font-medium">Constraint Match</div>
+            <div className="text-xl font-black font-mono text-slate-900 mt-1">30%</div>
+            <div className="text-[10px] text-slate-400 mt-0.5">Budget &amp; hard criteria</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="text-slate-500 font-medium">Price Proximity</div>
+            <div className="text-xl font-black font-mono text-slate-900 mt-1">30%</div>
+            <div className="text-[10px] text-slate-400 mt-0.5">Nearness to original price</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="text-slate-500 font-medium">Color Relevance</div>
+            <div className="text-xl font-black font-mono text-slate-900 mt-1">20%</div>
+            <div className="text-[10px] text-slate-400 mt-0.5">Soft attribute adjacency</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="text-slate-500 font-medium">Category Adjacency</div>
+            <div className="text-xl font-black font-mono text-slate-900 mt-1">20%</div>
+            <div className="text-[10px] text-slate-400 mt-0.5">Taxonomy alignment</div>
+          </div>
         </div>
       </div>
     </div>

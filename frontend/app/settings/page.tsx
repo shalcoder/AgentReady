@@ -256,31 +256,31 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Circuit Breakers & Invariant Thresholds (Read-only) */}
+      {/* Circuit Breakers & Policy Thresholds (Read-only) */}
       <div className="p-7 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
             <Lock className="w-4 h-4 text-slate-600" />
-            Immutable Circuit Breaker Limits
+            Deterministic Policy Limits
           </h3>
-          <span className="text-xs text-slate-500 font-mono font-semibold">Hardcoded Invariants</span>
+          <span className="text-xs text-slate-500 font-medium">Enforced Runtime Bounds</span>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-slate-500 font-medium">MAX_AGENT_STEPS</div>
+            <div className="text-slate-500 font-medium">Max Agent Steps</div>
             <div className="text-lg font-extrabold font-mono text-indigo-700 mt-1">12 Steps</div>
           </div>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-slate-500 font-medium">MAX_TOOL_CALLS</div>
+            <div className="text-slate-500 font-medium">Max Tool Calls</div>
             <div className="text-lg font-extrabold font-mono text-indigo-700 mt-1">20 Calls</div>
           </div>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-slate-500 font-medium">MAX_REPLANS</div>
+            <div className="text-slate-500 font-medium">Max Re-Plans</div>
             <div className="text-lg font-extrabold font-mono text-indigo-700 mt-1">3 Replans</div>
           </div>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-slate-500 font-medium">STEP_TIMEOUT</div>
+            <div className="text-slate-500 font-medium">Step Timeout SLA</div>
             <div className="text-lg font-extrabold font-mono text-indigo-700 mt-1">15.0s</div>
           </div>
         </div>
