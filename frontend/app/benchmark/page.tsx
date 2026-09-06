@@ -81,9 +81,9 @@ export default function BenchmarkPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">AI Buyer Benchmark</h1>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">AI Buyer Benchmark Suite</h1>
           <p className="text-sm text-slate-600 mt-1 max-w-xl">
-            Step 3 · Run the canonical 95 shopping scenarios every time. Results fill Overview. Default seed 42 so you can reproduce a run.
+            Evaluate merchant readiness against 95 canonical autonomous shopping scenarios with deterministic snapshot isolation.
           </p>
         </div>
 

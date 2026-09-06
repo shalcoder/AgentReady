@@ -258,7 +258,7 @@ export default function AuditPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-slate-900 text-base">Event Chain — {events.length} Audit Events</h3>
-          <span className="text-xs text-slate-500 font-mono">Algorithm: Hash_n = SHA-256(Event_n + Hash_n-1)</span>
+          <span className="text-xs text-slate-500 font-mono">Sequential SHA-256 append-only ledger</span>
         </div>
 
         {events.length === 0 ? (

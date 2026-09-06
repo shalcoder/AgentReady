@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Script from 'next/script';
+import Link from 'next/link';
 import {
   Bot,
   Play,
@@ -142,6 +143,7 @@ export default function BuyerLabPage() {
   const [simulatingDrift, setSimulatingDrift] = useState(false);
   const [priceDriftResult, setPriceDriftResult] = useState<any | null>(null);
   const [rescuing, setRescuing] = useState(false);
+  const [showProtocolDrawer, setShowProtocolDrawer] = useState(false);
 
   // Dedicated container ref for internal scrolling only (NEVER scroll the whole window!)
   const streamScrollRef = useRef<HTMLDivElement>(null);
@@ -847,7 +849,7 @@ export default function BuyerLabPage() {
             <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 rounded-md border border-indigo-200 font-mono">
               Agentic FinTech Gateway
             </span>
-            <span className="text-xs text-slate-400 font-medium">Track 01 · Autonomous Commerce</span>
+            <span className="text-xs text-slate-400 font-medium">Autonomous Commerce Pipeline</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             AI Buyer Lab &amp; Transaction Gateway
@@ -1230,86 +1232,73 @@ export default function BuyerLabPage() {
 
         {/* RIGHT COLUMN: TRANSACTION CONTROL PLANE (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
-          
-          {/* Card 1: AGENT SPEND AUTHORITY */}
-          <div className="bg-white border-2 border-indigo-200/90 rounded-2xl p-4 shadow-card space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          {/* Unified Transaction Control Plane Card */}
+          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-card space-y-4">
+            {/* Card Header: Context & Razorpay Mode */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
-                  <ShieldCheck className="w-3.5 h-3.5" />
+                <div className="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-[#0A85EA]">
+                  <CreditCard className="w-4 h-4" />
                 </div>
-                <h3 className="font-black text-xs text-slate-900 tracking-tight uppercase">Agent Spend Authority</h3>
-              </div>
-              <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
-                VERIFIED ✓
-              </span>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50/80 border border-slate-200">
-              <span className="text-[9px] uppercase font-bold text-slate-400 font-mono block">Maximum Authorized Spend</span>
-              <p className="text-xl font-black text-slate-900 mt-0.5 font-mono">
-                {formatPaise(authorization?.max_amount_minor || parsed?.intent?.constraints?.budget_max || 600000)} <span className="text-xs font-normal text-slate-500 font-sans">INR Max Cap</span>
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[9px] text-slate-400 uppercase font-bold block">Merchant Scope</span>
-                <p className="text-slate-800 font-bold truncate mt-0.5">runfast-sports</p>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-[9px] text-slate-400 uppercase font-bold block">Mandate Status</span>
-                <p className="text-emerald-700 font-bold truncate mt-0.5">AUTHORIZED</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: GOVERNANCE INVARIANTS */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card space-y-2.5">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
-                  <ShieldCheck className="w-3.5 h-3.5" />
+                <div>
+                  <h3 className="font-extrabold text-xs text-slate-900 tracking-tight uppercase">
+                    Transaction &amp; Settlement Gate
+                  </h3>
+                  <p className="text-[10px] text-slate-400 font-mono">Bound to Merchant: runfast-sports</p>
                 </div>
-                <h3 className="font-black text-xs text-slate-900 tracking-tight uppercase">Governance Invariants</h3>
-              </div>
-              <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-2xs ${
-                governanceResult?.decision === 'ALLOW'
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                  : 'bg-slate-100 text-slate-600 border-slate-200'
-              }`}>
-                {governanceResult?.decision === 'ALLOW' ? '12 / 12 PASS' : '12 INVARIANTS READY'}
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed font-sans">
-              Evaluates live price equality, atomic inventory reservation, merchant spend ceilings, return windows, and idempotency.
-            </p>
-          </div>
-
-          {/* Card 3: RAZORPAY TEST MODE EVIDENCE CARD */}
-          <div className="bg-white border-2 border-sky-200/90 rounded-2xl p-4 shadow-card space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-[#0A85EA]">
-                  <CreditCard className="w-3.5 h-3.5" />
-                </div>
-                <h3 className="font-black text-xs text-slate-900 tracking-tight uppercase">Razorpay Execution Evidence</h3>
               </div>
               <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 shadow-2xs">
                 TEST MODE
               </span>
             </div>
 
-            <div className="space-y-1.5 text-xs font-mono">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <span className="text-slate-500 text-[10px]">Razorpay Order ID:</span>
+            {/* Section 1: Spend Authority & Mandate */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase font-bold text-slate-400 font-mono">Buyer Spend Authority</span>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  AUTHORIZED ✓
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-xl font-black text-slate-900 font-mono tabular-nums">
+                  {formatPaise(authorization?.max_amount_minor || parsed?.intent?.constraints?.budget_max || 600000)}
+                </span>
+                <span className="text-xs text-slate-500 font-medium">INR Max Ceiling</span>
+              </div>
+            </div>
+
+            {/* Section 2: Governance Engine Invariants */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <span className="text-xs font-bold text-slate-800">Governance Shield</span>
+                </div>
+                <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                  governanceResult?.decision === 'ALLOW'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                }`}>
+                  {governanceResult?.decision === 'ALLOW' ? '12 / 12 PASS' : '12 CHECKS READY'}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 leading-snug">
+                Pre-payment checks for price drift, atomic stock locks, spending caps, and idempotency.
+              </p>
+            </div>
+
+            {/* Section 3: Razorpay Execution Evidence */}
+            <div className="space-y-2 text-xs font-mono">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span className="text-slate-500 text-[10px]">Order ID:</span>
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-slate-900">{orderData?.razorpay_order_id || 'Awaiting order creation'}</span>
                   {orderData?.razorpay_order_id && <CopyButton text={orderData.razorpay_order_id} />}
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
                 <span className="text-slate-500 text-[10px]">Payment ID:</span>
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-emerald-700">{paymentResult?.payment_id || (orderData ? 'Ready for Checkout' : '—')}</span>
@@ -1318,96 +1307,108 @@ export default function BuyerLabPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-[10px]">
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-slate-400 uppercase font-bold block">Signature Verification</span>
+                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span className="text-slate-400 uppercase font-bold block">Signature Verified</span>
                   <span className={`font-bold mt-0.5 block ${paymentResult?.signature_verified ? 'text-emerald-700' : 'text-slate-400'}`}>
                     {paymentResult?.signature_verified ? 'VERIFIED ✓' : 'PENDING'}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-slate-400 uppercase font-bold block">Webhook State</span>
+                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span className="text-slate-400 uppercase font-bold block">Webhook Reconciled</span>
                   <span className={`font-bold mt-0.5 block ${paymentResult ? 'text-emerald-700' : 'text-slate-400'}`}>
                     {paymentResult ? 'RECONCILED ✓' : 'PENDING'}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200">
-                <span className="text-emerald-900 text-[10px] font-bold">Payment Status:</span>
-                <span className="font-black text-emerald-900">{paymentResult ? 'CAPTURED (TEST)' : orderData ? 'PAYMENT_PENDING' : 'READY'}</span>
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200">
+                <span className="text-emerald-900 text-[10px] font-bold uppercase tracking-wider">Settlement:</span>
+                <span className="font-black text-emerald-900">
+                  {paymentResult ? 'CAPTURED (TEST)' : orderData ? 'PAYMENT_PENDING' : 'STANDBY'}
+                </span>
               </div>
+            </div>
+
+            {/* Section 4: Audit Link */}
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div className="flex items-center gap-1.5 text-slate-500">
+                <Code2 className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-[11px]">SHA-256 Ledger Anchor:</span>
+              </div>
+              <Link href="/audit" className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                View in Audit Trail <ArrowRight className="w-3 h-3" />
+              </Link>
             </div>
           </div>
 
-          {/* Card 4: SHA-256 AUDIT LEDGER */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card space-y-2">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          {/* Collapsible Protocol Pipeline & Payload Inspector */}
+          <div className="bg-white border border-slate-200/90 rounded-2xl shadow-card overflow-hidden transition-all">
+            <button
+              onClick={() => setShowProtocolDrawer(!showProtocolDrawer)}
+              className="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
+            >
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
-                  <Code2 className="w-3.5 h-3.5" />
-                </div>
-                <h3 className="font-black text-xs text-slate-900 tracking-tight uppercase">SHA-256 Audit Trail</h3>
+                <Terminal className="w-4 h-4 text-indigo-600" />
+                <span className="font-bold text-xs text-slate-900">
+                  Protocol Pipeline &amp; Raw Telemetry (11 Steps)
+                </span>
               </div>
-              <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
-                CHAIN VALID ✓
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 font-sans">
-              Every checkout state transition, governance decision, and Razorpay signature is immutably hash-chained.
-            </p>
-          </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-slate-400 font-mono">
+                  {showProtocolDrawer ? 'Collapse' : 'Inspect JSON'}
+                </span>
+                <ChevronDown className={`w-3.5 h-3.5 text-slate-500 transition-transform ${showProtocolDrawer ? 'rotate-180' : ''}`} />
+              </div>
+            </button>
 
-          {/* Unified 11-Step Trace Debugger Drawer */}
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-card space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <span className="font-black text-xs text-slate-900 uppercase tracking-tight">11-Step Protocol Debugger</span>
-              <span className="text-[10px] text-slate-400 font-mono">Click step to inspect raw JSON</span>
-            </div>
-
-            <div className="space-y-1">
-              {traceSteps.map(s => {
-                const isExpanded = expandedTraceStep === s.id;
-                return (
-                  <div key={s.id} className="border border-slate-200 rounded-xl overflow-hidden text-xs transition-colors">
-                    <button
-                      onClick={() => setExpandedTraceStep(isExpanded ? null : s.id)}
-                      className={`w-full p-2.5 flex items-center justify-between gap-2 text-left transition-colors ${
-                        isExpanded ? 'bg-indigo-50/70' : 'bg-slate-50/70 hover:bg-slate-100'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="font-mono text-[10px] font-bold text-indigo-700 w-4">{s.id}</span>
-                        <span className="font-bold text-slate-800 truncate text-xs">{s.name}</span>
-                      </div>
-                      <span className={`font-mono text-[9px] font-bold px-2 py-0.5 rounded-full border ${
-                        s.status === 'success' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                        s.status === 'running' ? 'bg-indigo-50 text-indigo-700 border-indigo-200 animate-pulse' :
-                        s.status === 'blocked' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-400 border-slate-200'
-                      }`}>
-                        {s.status === 'success' ? '✓' : s.status === 'running' ? '●' : s.status === 'blocked' ? '✕' : '○'}
-                      </span>
-                    </button>
-
-                    {isExpanded && (
-                      <div className="p-3 bg-slate-950 text-slate-100 font-mono text-[10px] space-y-2 border-t border-slate-800">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-400">{s.endpoint || s.name}</span>
-                          {s.payload && <CopyButton text={JSON.stringify(s.payload, null, 2)} />}
+            {showProtocolDrawer && (
+              <div className="p-4 pt-0 space-y-1.5 border-t border-slate-100 animate-fade-in-up">
+                <p className="text-[11px] text-slate-500 mb-2">
+                  Click any protocol step to inspect machine-readable JSON contracts and evidence payloads.
+                </p>
+                {traceSteps.map(s => {
+                  const isExpanded = expandedTraceStep === s.id;
+                  return (
+                    <div key={s.id} className="border border-slate-200 rounded-xl overflow-hidden text-xs transition-colors">
+                      <button
+                        onClick={() => setExpandedTraceStep(isExpanded ? null : s.id)}
+                        className={`w-full p-2.5 flex items-center justify-between gap-2 text-left transition-colors ${
+                          isExpanded ? 'bg-indigo-50/70' : 'bg-slate-50/70 hover:bg-slate-100'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono text-[10px] font-bold text-indigo-700 w-4">{s.id}</span>
+                          <span className="font-bold text-slate-800 truncate text-xs">{s.name}</span>
                         </div>
-                        <p className="text-indigo-300 font-sans">{s.summary}</p>
-                        {s.payload && (
-                          <pre className="p-2 rounded bg-slate-900 text-emerald-300 overflow-x-auto max-h-36">
-                            {JSON.stringify(s.payload, null, 2)}
-                          </pre>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+                        <span className={`font-mono text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                          s.status === 'success' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                          s.status === 'running' ? 'bg-indigo-50 text-indigo-700 border-indigo-200 animate-pulse' :
+                          s.status === 'blocked' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-400 border-slate-200'
+                        }`}>
+                          {s.status === 'success' ? '✓' : s.status === 'running' ? '●' : s.status === 'blocked' ? '✕' : '○'}
+                        </span>
+                      </button>
 
+                      {isExpanded && (
+                        <div className="p-3 bg-slate-950 text-slate-100 font-mono text-[10px] space-y-2 border-t border-slate-800">
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-400">{s.endpoint || s.name}</span>
+                            {s.payload && <CopyButton text={JSON.stringify(s.payload, null, 2)} />}
+                          </div>
+                          <p className="text-indigo-300 font-sans">{s.summary}</p>
+                          {s.payload && (
+                            <pre className="p-2 rounded bg-slate-900 text-emerald-300 overflow-x-auto max-h-36">
+                              {JSON.stringify(s.payload, null, 2)}
+                            </pre>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
       </div>

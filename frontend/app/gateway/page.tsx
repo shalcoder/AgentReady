@@ -465,12 +465,9 @@ export default function GatewayPage() {
         {/* Workbench Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-mono font-black uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                External AI Buyer Simulation · Autonomous Agent Flow
-              </span>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
-                AgentReady Gateway · Observation Console
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Autonomous Agent Flow · Gateway Workbench
               </span>
             </div>
             <h2 className="text-xl font-extrabold text-slate-900 mt-1.5 flex items-center gap-2">
@@ -742,7 +739,7 @@ export default function GatewayPage() {
       <div>
         <h2 className="text-xl font-extrabold text-slate-900 mb-2">Protocol Compatibility</h2>
         <p className="text-sm text-slate-500 mb-5">
-          Honest status of each agentic commerce protocol. Do not interpret PROTOTYPE as full spec compliance.
+          Supported machine-to-machine commerce protocols and external agent interface adapters.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {PROTOCOLS.map((proto) => {
@@ -800,7 +797,7 @@ export default function GatewayPage() {
         </div>
 
         <p className="text-xs text-slate-400">
-          Directly answering the Razorpay requirement: Right tool in the right place, and where we deliberately chose NOT to use an LLM.
+          Architectural design principle: Cognitive AI models resolve buyer preferences, while deterministic finite state machines protect transactions, inventory, and payment authority.
         </p>
 
         <div className="overflow-x-auto">

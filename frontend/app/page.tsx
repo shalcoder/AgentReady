@@ -200,9 +200,9 @@ export default function LandingPage() {
 
         <div className="max-w-7xl mx-auto px-6 text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-sm mb-6 border border-slate-800 animate-fade-in font-mono">
-            <span className="w-2 h-2 rounded-full bg-indigo-400 glow-dot-indigo animate-pulse" />
-            <span>Razorpay AI Buildathon 2026 · Track 01: AI Growth & Agentic Commerce</span>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-sm mb-6 border border-slate-800 animate-fade-in">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 glow-dot-emerald animate-pulse" />
+            <span>Autonomous AI Commerce · Deterministic Governance & Gateway</span>
           </div>
 
           {/* Headline */}
@@ -214,11 +214,11 @@ export default function LandingPage() {
           </h1>
 
           {/* Subtitle */}
-          <p className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
             Scan your catalog, run a test purchase, then measure conversion. AI proposes the order; AgentReady checks price, stock, and policy before any payment.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-8">
             <Link
               href="/onboarding"
               className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base flex items-center justify-center gap-3 transition-all shadow-lg group"
@@ -230,14 +230,14 @@ export default function LandingPage() {
 
             <Link
               href="/buyer-lab"
-              className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-base flex items-center justify-center gap-2 transition-all"
+              className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 font-bold text-base flex items-center justify-center gap-2 transition-all shadow-xs"
             >
               Try one AI purchase
             </Link>
           </div>
 
           {/* Compact 4-part visual definition & Core Thesis */}
-          <div className="flex flex-col items-center gap-2.5 mb-8">
+          <div className="flex flex-col items-center gap-2.5 mb-10">
             <div className="inline-flex items-center gap-2 sm:gap-3 py-2 px-5 rounded-full bg-slate-100/90 border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs">
               <span className="inline-flex items-center gap-1.5 text-slate-900 font-extrabold tracking-wide">
                 <span className="text-emerald-600 font-bold">✓</span> DISCOVER
@@ -259,12 +259,6 @@ export default function LandingPage() {
               AI handles ambiguity. Deterministic systems handle authority.
             </p>
           </div>
-
-          <p className="text-sm text-slate-500 mb-16">
-            <Link href="/dashboard" className="font-semibold text-slate-700 hover:underline">Open console</Link>
-            <span className="mx-2">·</span>
-            <a href="#simulator" className="font-semibold text-slate-700 hover:underline">Watch a 15-second demo</a>
-          </p>
 
 
           {/* Key Invariant Badges */}
@@ -315,14 +309,14 @@ export default function LandingPage() {
       <section id="how-it-works" className="py-16 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-10">
-            <h2 className="text-3xl font-black text-slate-900 tracking-tight">Three steps to a score</h2>
-            <p className="text-slate-600 mt-2">Follow this path in the console. Everything else is supporting detail.</p>
+            <h2 className="text-3xl font-black text-slate-900 tracking-tight">How AgentReady Works</h2>
+            <p className="text-slate-600 mt-2">A unified reliability pipeline from merchant catalog scan to live checkout execution and conversion benchmarking.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
-              { n: '1', href: '/onboarding', title: 'Scan store readiness', desc: 'See whether catalog, variants, stock, policy, and Razorpay test checkout are connected.' },
-              { n: '2', href: '/buyer-lab', title: 'Run one AI purchase', desc: 'Type a shopping request. Watch intent parse, safety checks, and a test-mode order.' },
-              { n: '3', href: '/benchmark', title: 'Measure conversion', desc: 'Replay 95 buyer scenarios, then fix the failures that actually block GMV.' },
+              { n: '1', href: '/onboarding', title: 'Scan store readiness', desc: 'Audit catalog structure, variant attributes, live stock, policy bounds, and test checkout connectivity.' },
+              { n: '2', href: '/buyer-lab', title: 'Simulate AI purchases', desc: 'Dispatch autonomous natural language buyer agents to search, validate, and execute test-mode orders.' },
+              { n: '3', href: '/benchmark', title: 'Measure conversion & invariants', desc: 'Benchmark conversion across 95 isolated scenarios and protect against financial and policy regressions.' },
             ].map((step) => (
               <Link
                 key={step.n}
@@ -343,7 +337,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ─── Infinite Scrolling Marquee Track (Buildathon / Agent Studio Style) ─── */}
+      {/* ─── Infinite Scrolling Marquee Track ─── */}
       <section className="py-8 bg-slate-900 text-white overflow-hidden relative border-y border-slate-800">
         <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-slate-900 to-transparent z-10 pointer-events-none" />
         <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-slate-900 to-transparent z-10 pointer-events-none" />
@@ -934,7 +928,7 @@ export default function LandingPage() {
             <div className="flex items-center justify-between pb-6 border-b border-slate-200 mb-6">
               <div>
                 <div className="text-sm font-bold text-slate-900">Cryptographic Chain Verifier</div>
-                <div className="text-xs text-slate-500">Algorithm: Hash_n = SHA-256(Event_n + Hash_n-1)</div>
+                <div className="text-xs text-slate-500">Sequential SHA-256 state-chained event ledger</div>
               </div>
               <button
                 onClick={verifyAuditChainSimulation}
@@ -1007,7 +1001,7 @@ export default function LandingPage() {
       <footer className="py-8 bg-slate-950 text-slate-400 text-xs border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <span className="font-bold text-slate-200">AgentReady</span> — Track 01: AI Growth & Agentic Commerce · Razorpay AI Buildathon 2026
+            <span className="font-bold text-slate-200">AgentReady</span> — Autonomous AI Commerce Gateway & Deterministic Governance Infrastructure
           </div>
           <div className="flex items-center gap-6">
             <Link href="/onboarding" className="hover:text-slate-200 transition-colors">Onboarding</Link>

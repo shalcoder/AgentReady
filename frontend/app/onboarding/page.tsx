@@ -208,7 +208,7 @@ export default function OnboardingPage() {
                 {showFormula && (
                   <div className="mt-3 p-3 rounded-xl bg-slate-900 text-slate-100 font-mono text-[10px] space-y-2 animate-in fade-in duration-200">
                     <p className="text-indigo-300 font-bold uppercase tracking-wider font-sans text-[9px]">
-                      Formal Specification (SCORE_FORMALIZATION.md §3)
+                      Scoring Methodology &amp; Weighting Model
                     </p>
                     <div className="p-2 rounded bg-slate-800/80 text-emerald-300">
                       Readiness = Σ (w_k · M_k) × 100

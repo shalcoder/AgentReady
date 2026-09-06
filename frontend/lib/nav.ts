@@ -34,7 +34,7 @@ export const PAGE_META: Record<string, NavItem> = {
   '/benchmark': {
     href: '/benchmark',
     label: 'Benchmark',
-    description: 'Measure conversion across 100 isolated scenarios',
+    description: 'Measure conversion across 95 isolated scenarios',
     next: { href: '/failures', label: 'Analyze blocked journeys' },
   },
   '/failures': {

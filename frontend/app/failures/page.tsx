@@ -259,11 +259,11 @@ export default function FailuresPage() {
             { label: 'Total Failures', value: totalFailures, sub: 'in latest benchmark run', color: 'text-red-700' },
             { label: 'Failure Types', value: activeCodes.length, sub: 'distinct failure codes', color: 'text-amber-700' },
             {
-              label: 'Benchmark GMV at Risk',
+              label: 'Projected GMV at Risk',
               value: latestRun?.gmv_at_risk_minor
                 ? `₹${Math.round(latestRun.gmv_at_risk_minor / 100).toLocaleString('en-IN')}`
                 : `₹${Math.round(totalFailures * aov / 100).toLocaleString('en-IN')}`,
-              sub: latestRun?.gmv_at_risk_minor ? 'from benchmark scenario amounts' : `benchmark AOV × ${totalFailures} failures`,
+              sub: latestRun?.gmv_at_risk_minor ? 'From benchmark scenario values' : 'Estimated from failure volume',
               color: 'text-red-700'
             },
             { label: 'Critical Failures', value: Object.entries(byCode).filter(([c]) => TAXONOMY[c]?.severity === 'critical').reduce((s, [, f]) => s + f.length, 0), sub: 'need immediate attention', color: 'text-red-700' },

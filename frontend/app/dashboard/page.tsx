@@ -202,7 +202,7 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Overview</h1>
           <p className="text-sm text-slate-600 mt-1">
-            Your score comes from the latest benchmark run — empty until you run one.
+            Live commerce reliability metrics, AI buyer conversion health, and transaction safety invariants.
           </p>
         </div>
         <button
@@ -219,7 +219,7 @@ export default function DashboardPage() {
         {[
           { href: '/onboarding', step: '1', label: 'Scan store', desc: 'Catalog, stock, policy, checkout' },
           { href: '/buyer-lab', step: '2', label: 'Test one purchase', desc: 'Natural-language AI buyer' },
-          { href: '/benchmark', step: '3', label: 'Run benchmark', desc: 'Unlock this scoreboard' },
+          { href: '/benchmark', step: '3', label: 'Run benchmark', desc: 'Measure conversion & invariants' },
         ].map((item) => (
           <Link
             key={item.href}
